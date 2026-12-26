@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearMail Pro - Fast, Secure & Temporary Email</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f4f7f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        header {
+            background: #ffffff;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-install {
+            background-color: #1a73e8;
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-install:hover {
+            background-color: #1557b0;
+        }
+        .btn-google {
+            background-color: #fff;
+            color: #3c4043;
+            border: 1px solid #dadce0;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-google:hover {
+            background-color: #f8f9fa;
+        }
+        .ad-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            max-width: 100%;
+        }
+        .ad-desktop {
+            display: flex;
+            min-height: 90px;
+        }
+        .ad-mobile {
+            display: none;
+            min-height: 50px;
+        }
+        @media (max-width: 768px) {
+            .ad-desktop {
+                display: none;
+            }
+            .ad-mobile {
+                display: flex;
+            }
+        }
+        .native-ad-wrapper {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .hero {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: #fff;
+            border-radius: 12px;
+            max-width: 1000px;
+            margin: 20px auto;
+        }
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+        .hero p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .feature-card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .feature-card h3 {
+            color: #1a73e8;
+            margin-bottom: 10px;
+        }
+        footer {
+            background: #202124;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+        footer a {
+            color: #8ab4f8;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">ClearMail Pro</div>
+        <div class="header-actions">
+            <button class="btn-google" onclick="alert('Google Login Integration Placeholder')">
+                Login with Google
+            </button>
+            <button class="btn-install" onclick="alert('Install App Prompt')">
+                Install App
+            </button>
+        </div>
+    </header>
+
+    <!-- Responsive Top Banner Ad (Desktop 728x90 / Mobile 320x50) -->
+    <div id="top-banner-slot" class="ad-container"></div>
+    <script>
+        (function () {
+            var slot = document.getElementById('top-banner-slot');
+            var isMobile = window.matchMedia('(max-width: 768px)').matches;
+
+            slot.classList.add(isMobile ? 'ad-mobile' : 'ad-desktop');
+
+            window.atOptions = isMobile ? {
+                'key': '1b4c31ec496603f76295cfd1d2664fe8',
+                'format': 'iframe',
+                'height': 50,
+                'width': 320,
+                'params': {}
+            } : {
+                'key': '2fef644e4d1f822460fc379a814c4c3b',
+                'format': 'iframe',
+                'height': 90,
+                'width': 728,
+                'params': {}
+            };
+
+            var s = document.createElement('script');
+            s.setAttribute('data-cfasync', 'false');
+            s.src = isMobile
+                ? 'https://bauval.org/22/1b4c31ec496603f76295cfd1d2664fe8'
+                : 'https://bauval.org/22/2fef644e4d1f822460fc379a814c4c3b';
+            slot.appendChild(s);
+        })();
+    </script>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Smart, Clean & Secure Email Experience</h1>
+        <p>Protect your privacy, manage your inbox effortlessly, and stay free from spam with ClearMail Pro.</p>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="feature-card">
+            <h3>100% Privacy Focused</h3>
+            <p>Keep your personal email address safe from spam, trackers, and unwanted advertisements.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Instant & Reliable</h3>
+            <p>Receive emails in real-time with our fast and lightweight cloud infrastructure.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Clean Interface</h3>
+            <p>Enjoy a clutter-free design with no annoying pop-unders or forced redirects.</p>
+        </div>
+    </section>
+
+    <!-- Native Banner Ad -->
+    <div class="native-ad-wrapper">
+        <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/38f600f19ef9c6f19cacb19e267f079e"></script>
+        <div id="container-38f600f19ef9c6f19cacb19e267f079e"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 ClearMail Pro. All rights reserved.</p>
+        <p>
+            <a href="#terms">Terms of Service</a> |
+            <a href="#privacy">Privacy Policy</a>
+        </p>
+    </footer>
+
+</body>
+</html>
+
+```
