@@ -286,27 +286,7 @@
             <button class="btn btn-ghost" type="button" id="refreshInboxBtn" style="padding: 8px 16px;">Refresh Inbox</button>
           </div>
           <div id="emailsListContainer">
-            <div class="email-row">
-              <div>
-                <span class="tag" style="margin-bottom: 4px;">SYSTEM</span>
-                <div style="font-weight: 500; margin-top: 4px;">Welcome to Clear Mail Pro Dashboard!</div>
-                <div style="font-size: 0.85rem; color: var(--muted); margin-top: 2px;">from: support@clearmailpro.com</div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <span class="otp-badge">READY</span>
-              </div>
-            </div>
-            <div class="email-row">
-              <div>
-                <span class="tag" style="margin-bottom: 4px; background: rgba(79, 70, 229, 0.2); color: #818cf8;">TIKTOK</span>
-                <div style="font-weight: 500; margin-top: 4px;">Your verification code is</div>
-                <div style="font-size: 0.85rem; color: var(--muted); margin-top: 2px;">to: user_839@outlook.com</div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <span class="otp-badge">948 201</span>
-                <button class="copy-btn" type="button" onclick="navigator.clipboard?.writeText('948 201')">Copy</button>
-              </div>
-            </div>
+            <!-- Dynamically populated from Supabase emails table -->
           </div>
         </div>
       </div>
@@ -374,6 +354,7 @@
     const createAliasBtn = document.getElementById("createAliasBtn");
     const refreshInboxBtn = document.getElementById("refreshInboxBtn");
     const aliasListContainer = document.getElementById("aliasListContainer");
+    const emailsListContainer = document.getElementById("emailsListContainer");
 
     let selectedDevice = "Desktop";
     let currentUser = null;
@@ -431,7 +412,7 @@
       avatarInitials.textContent = email.substring(0, 2).toUpperCase();
 
       closeLoginModal();
-      loadUserEmailData(user.id);
+      loadUserEmailData();
     }
 
     function renderLanding() {
@@ -487,10 +468,73 @@
       });
     }
 
-    // 5. ALIASES & INBOX
-    async function loadUserEmailData(userId) {
+    // 5. LIVE SUPABASE INBOX & ALIASES
+    async function loadUserEmailData() {
+      if (!supabaseClient || !emailsListContainer) return;
+
       refreshInboxBtn.textContent = "Loading...";
-      setTimeout(() => { refreshInboxBtn.textContent = "Refresh Inbox"; }, 600);
+
+      try {
+        const { data: emails, error } = await supabaseClient
+          .from("emails")
+          .select("id, created_at, recipient, sender, subject, body, otp_code")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        if (!emails || emails.length === 0) {
+          emailsListContainer.innerHTML = `
+            <div style="text-align: center; color: var(--muted); padding: 40px 0;">
+              No incoming emails yet. Generate an address and verify an account to see live messages.
+            </div>
+          `;
+        } else {
+          emailsListContainer.innerHTML = emails.map((email) => {
+            const hasOtp = email.otp_code && String(email.otp_code).trim().toUpperCase() !== "NULL" && String(email.otp_code).trim() !== "";
+            const senderName = email.sender ? email.sender.split("@")[0].toUpperCase().substring(0, 15) : "EXTERNAL";
+
+            return `
+              <div class="email-row" id="email-${email.id}">
+                <div>
+                  <span class="tag" style="margin-bottom: 4px; background: rgba(79, 70, 229, 0.2); color: #818cf8;">${senderName}</span>
+                  <div style="font-weight: 500; margin-top: 4px;">${email.subject || "No Subject"}</div>
+                  <div style="font-size: 0.85rem; color: var(--muted); margin-top: 2px;">to: ${email.recipient || "N/A"}</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  ${hasOtp ? `
+                    <span class="otp-badge">${email.otp_code}</span>
+                    <button class="copy-btn" type="button" data-copy-otp="${String(email.otp_code).replace(/"/g, """)}">Copy</button>
+                  ` : `
+                    <span style="font-size: 0.8rem; color: var(--muted);">No OTP</span>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          emailsListContainer.querySelectorAll("[data-copy-otp]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const code = btn.getAttribute("data-copy-otp") || "";
+              try {
+                await navigator.clipboard.writeText(code);
+                btn.textContent = "Copied";
+              } catch (_) {
+                btn.textContent = "Ready";
+              }
+              setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+            });
+          });
+        }
+      } catch (err) {
+        console.error("Failed to load inbox emails:", err);
+        emailsListContainer.innerHTML = `
+          <div style="color: #ef4444; padding: 20px; text-align: center;">
+            Error loading inbox. Please check Supabase connection and RLS policies on <code>public.emails</code>.
+          </div>
+        `;
+      } finally {
+        refreshInboxBtn.textContent = "Refresh Inbox";
+      }
     }
 
     createAliasBtn.addEventListener("click", () => {
@@ -510,7 +554,7 @@
       aliasListContainer.prepend(item);
     });
 
-    refreshInboxBtn.addEventListener("click", () => loadUserEmailData(currentUser?.id || null));
+    refreshInboxBtn.addEventListener("click", loadUserEmailData);
 
     // 6. DEMO UTILITIES
     copyOtp.addEventListener("click", async () => {
