@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clear Mail Pro — Every message, right where you need it.</title>
-  <meta
-    name="description"
-    content="Private, receive-only @outlook.com and @hotmail.com addresses with an inbox that highlights verification codes for one-tap copy."
-  />
+  <meta name="description" content="Private, receive-only @outlook.com and @hotmail.com addresses with an inbox that highlights verification codes for one-tap copy." />
+
+  <!-- Supabase Client CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
       --bg: #090615;
@@ -19,461 +20,122 @@
       --accent: #4f46e5;
       --accent-hover: #4338ca;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.18), transparent 42%),
-        radial-gradient(circle at 88% 82%, rgba(255, 215, 0, 0.08), transparent 40%);
+      background-image: radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.18), transparent 42%), radial-gradient(circle at 88% 82%, rgba(255, 215, 0, 0.08), transparent 40%);
+      min-height: 100vh;
     }
-
-    .container {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 
     /* Nav */
-    nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 20px 0;
-      flex-wrap: wrap;
-    }
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--text); }
+    .logo-box { width: 38px; height: 38px; border-radius: 10px; background: var(--yellow); color: #090615; display: grid; place-items: center; font-weight: 900; font-size: 1.15rem; }
+    .nav-links { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--text); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.25rem;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .logo-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--yellow);
-      color: #090615;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 1.15rem;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
-
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-    }
-
-    .btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 12px 20px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-ghost {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-yellow {
-      background: var(--yellow);
-      color: #090615;
-    }
-
-    .btn-google {
-      background: #ffffff;
-      color: #1f2937;
-      width: 100%;
-      margin-top: 12px;
-      font-size: 1rem;
-    }
+    /* Buttons */
+    .btn { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 600; font-size: 0.95rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-yellow { background: var(--yellow); color: #090615; }
+    .btn-google { background: #ffffff; color: #1f2937; width: 100%; margin-top: 12px; font-size: 1rem; font-weight: 600; padding: 14px; border-radius: 12px; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-google:hover { background: #f3f4f6; }
 
     /* Hero */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 48px;
-      align-items: center;
-      padding: 48px 0 72px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 215, 0, 0.12);
-      border: 1px solid rgba(255, 215, 0, 0.28);
-      color: var(--yellow);
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      margin-bottom: 20px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--yellow);
-    }
-
-    h1 {
-      margin: 0 0 18px;
-      font-size: clamp(2.4rem, 5vw, 3.8rem);
-      line-height: 1.06;
-      letter-spacing: -0.02em;
-    }
-
-    .highlight {
-      color: var(--yellow);
-    }
-
-    .lead {
-      color: var(--muted);
-      font-size: 1.15rem;
-      line-height: 1.6;
-      margin: 0 0 28px;
-    }
-
-    .actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .device-selector {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      margin-top: 28px;
-      max-width: 520px;
-    }
-
-    .device-selector h3 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-    }
-
-    .device-buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .auth-status {
-      margin-top: 12px;
-      font-size: 0.9rem;
-      color: var(--yellow);
-    }
+    .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; padding: 48px 0 72px; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.28); color: var(--yellow); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 20px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+    h1 { margin: 0 0 18px; font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.06; letter-spacing: -0.02em; }
+    .highlight { color: var(--yellow); }
+    .lead { color: var(--muted); font-size: 1.15rem; line-height: 1.6; margin: 0 0 28px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .device-selector { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-top: 28px; max-width: 520px; }
+    .device-selector h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    .device-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .auth-status { margin-top: 12px; font-size: 0.9rem; color: var(--yellow); }
 
     /* Phone Mockup */
-    .phone {
-      width: 320px;
-      max-width: 100%;
-      margin: 0 auto;
-      background: #05050a;
-      border-radius: 38px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      opacity: 0.65;
-      filter: blur(3px);
-      transition: opacity 0.25s, filter 0.25s;
-      pointer-events: none;
-    }
-
-    .phone.unlocked {
-      opacity: 1;
-      filter: none;
-      pointer-events: auto;
-    }
-
-    .screen {
-      background: #12101d;
-      border-radius: 28px;
-      padding: 18px;
-      min-height: 500px;
-    }
-
-    .screen-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 14px;
-    }
-
-    .link-btn {
-      background: none;
-      border: 0;
-      color: var(--yellow);
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .mail-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .tag {
-      display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(255, 215, 0, 0.16);
-      color: var(--yellow);
-      margin-bottom: 8px;
-    }
-
-    .code-box {
-      margin-top: 10px;
-      background: #1b172c;
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--yellow);
-    }
-
-    .copy-btn {
-      background: var(--accent);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .phone { width: 320px; max-width: 100%; margin: 0 auto; background: #05050a; border-radius: 38px; padding: 14px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); opacity: 0.85; }
+    .screen { background: #12101d; border-radius: 28px; padding: 18px; min-height: 500px; }
+    .screen-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; }
+    .link-btn { background: none; border: 0; color: var(--yellow); font-weight: 600; cursor: pointer; padding: 0; }
+    .mail-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .tag { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(255, 215, 0, 0.16); color: var(--yellow); margin-bottom: 8px; }
+    .code-box { margin-top: 10px; background: #1b172c; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.3rem; font-weight: 700; color: var(--yellow); }
+    .copy-btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 
     /* Sections */
-    section.block {
-      padding: 56px 0;
-    }
-
-    .block-head {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto 32px;
-    }
-
-    .block-head h2 {
-      margin: 0 0 10px;
-      font-size: 2.1rem;
-    }
-
-    .block-head p {
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
-    }
-
-    .card h3 {
-      margin: 0 0 8px;
-      font-size: 1.15rem;
-    }
-
-    .card p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.55;
-    }
+    section.block { padding: 56px 0; }
+    .block-head { text-align: center; max-width: 680px; margin: 0 auto 32px; }
+    .block-head h2 { margin: 0 0 10px; font-size: 2.1rem; }
+    .block-head p { margin: 0; color: var(--muted); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+    .card h3 { margin: 0 0 8px; font-size: 1.15rem; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.55; }
 
     /* FAQ */
-    .faq-list {
-      max-width: 780px;
-      margin: 0 auto;
-      display: grid;
-      gap: 12px;
-    }
-
-    details {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 20px;
-    }
-
-    summary {
-      cursor: pointer;
-      font-weight: 600;
-      list-style: none;
-    }
-
-    details p {
-      margin: 10px 0 0;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .download-box {
-      text-align: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 48px 24px;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .edit-banner {
-      display: none;
-      margin: 8px 0 0;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(255, 215, 0, 0.14);
-      border: 1px solid rgba(255, 215, 0, 0.35);
-      color: var(--yellow);
-      font-size: 0.9rem;
-    }
-
-    .edit-banner.active {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .faq-list { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
+    details { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
+    summary { cursor: pointer; font-weight: 600; list-style: none; }
+    details p { margin: 10px 0 0; color: var(--muted); line-height: 1.55; }
+    .download-box { text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 48px 24px; }
+    footer { border-top: 1px solid var(--border); padding: 28px 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
+    .edit-banner { display: none; margin: 8px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(255, 215, 0, 0.14); border: 1px solid rgba(255, 215, 0, 0.35); color: var(--yellow); font-size: 0.9rem; }
+    .edit-banner.active { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 
     /* Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 6, 21, 0.85);
-      display: none;
-      place-items: center;
-      z-index: 1000;
-      padding: 20px;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(9, 6, 21, 0.85); display: none; place-items: center; z-index: 1000; padding: 20px; }
+    .modal-overlay.open { display: grid; }
+    .modal-content { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 32px; max-width: 420px; width: 100%; text-align: center; }
 
-    .modal-overlay.open {
-      display: grid;
-    }
-
-    .modal-content {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 32px;
-      max-width: 420px;
-      width: 100%;
-      text-align: center;
-    }
+    /* Dashboard View */
+    #dashboardView { display: none; padding-top: 40px; }
+    .dash-header { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 20px; border-radius: 20px; border: 1px solid var(--border); margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+    .user-info { display: flex; align-items: center; gap: 12px; }
+    .user-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-weight: bold; font-size: 1.2rem; }
+    .inbox-grid { display: grid; grid-template-columns: 320px 1fr; gap: 32px; }
+    .alias-sidebar { background: var(--card); border-radius: 20px; padding: 20px; border: 1px solid var(--border); height: fit-content; }
+    .alias-item { padding: 12px; background: #1b172c; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; gap: 8px; }
+    .email-inbox { background: var(--card); border-radius: 20px; padding: 24px; border: 1px solid var(--border); min-height: 450px; }
+    .email-row { border-bottom: 1px solid var(--border); padding: 16px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .email-row:last-child { border-bottom: 0; }
+    .otp-badge { background: rgba(255, 215, 0, 0.2); color: var(--yellow); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-weight: bold; }
 
     @media (max-width: 860px) {
-      .hero,
-      .grid-3 {
-        grid-template-columns: 1fr;
-      }
-
-      .hero {
-        text-align: center;
-      }
-
-      .actions,
-      .device-buttons {
-        justify-content: center;
-      }
-
-      .device-selector {
-        margin-left: auto;
-        margin-right: auto;
-      }
+      .hero, .grid-3 { grid-template-columns: 1fr; }
+      .hero { text-align: center; }
+      .actions, .device-buttons { justify-content: center; }
+      .device-selector { margin-left: auto; margin-right: auto; }
+      .inbox-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+
   <div class="container">
     <nav>
       <a class="brand" href="#">
         <span class="logo-box" data-editable>C</span>
         <span data-editable>Clear Mail Pro</span>
       </a>
-      <div class="nav-links">
+      <div class="nav-links" id="landingNavLinks">
         <a href="#how-it-works">How it works</a>
         <a href="#faq">FAQ</a>
         <a href="#download">Download</a>
         <button class="btn btn-ghost" type="button" id="editToggle">Edit page</button>
+      </div>
+      <div class="nav-links" id="dashNavLinks" style="display: none;">
+        <span id="userEmailDisplay" style="color: var(--muted);"></span>
+        <button class="btn btn-primary" type="button" id="signOutBtn">Sign Out</button>
       </div>
     </nav>
 
@@ -482,12 +144,12 @@
       <button class="btn btn-yellow" type="button" id="saveEdits">Save changes</button>
     </div>
 
-    <main>
+    <!-- LANDING PAGE VIEW -->
+    <main id="landingView">
       <section class="hero">
         <div>
           <div class="badge" data-editable>
-            <span class="dot"></span>
-            OUTLOOK & HOTMAIL INBOX
+            <span class="dot"></span> OUTLOOK & HOTMAIL INBOX
           </div>
           <h1 data-editable>
             Every message, <span class="highlight">right where you need it.</span>
@@ -500,7 +162,6 @@
             <a class="btn btn-ghost" href="#faq">FAQ</a>
             <a class="btn btn-yellow" href="#download">Download</a>
           </div>
-
           <div class="device-selector">
             <h3 data-editable>Choose your device & sign in</h3>
             <div class="device-buttons">
@@ -510,7 +171,6 @@
             <div class="auth-status" id="authStatus">Locked — continue with Google to enable features.</div>
           </div>
         </div>
-
         <div>
           <div class="phone" id="phoneMockup">
             <div class="screen">
@@ -581,16 +241,75 @@
         <div class="download-box">
           <h2 data-editable>Download the app</h2>
           <p class="lead" data-editable>Hook your release APK URL into the button below once uploaded.</p>
-          <a
-            id="apkDownloadLink"
-            class="btn btn-primary"
-            href="REPLACE_WITH_APK_DOWNLOAD_URL"
-            download
-          >
+          <a id="apkDownloadLink" class="btn btn-primary" href="REPLACE_WITH_APK_DOWNLOAD_URL" download>
             Download APK
           </a>
         </div>
       </section>
+    </main>
+
+    <!-- DASHBOARD VIEW -->
+    <main id="dashboardView">
+      <div class="dash-header">
+        <div class="user-info">
+          <div class="user-avatar" id="avatarInitials">U</div>
+          <div>
+            <h2 style="margin: 0; font-size: 1.5rem;">Your Secure Inbox</h2>
+            <p style="color: var(--muted); margin: 4px 0 0 0;">Manage your aliases & verify incoming OTP codes seamlessly.</p>
+          </div>
+        </div>
+        <div>
+          <button class="btn btn-yellow" type="button" id="createAliasBtn">+ Generate New Address</button>
+        </div>
+      </div>
+
+      <div class="inbox-grid">
+        <div class="alias-sidebar">
+          <h3 style="margin-top: 0; margin-bottom: 16px; font-size: 1.1rem;">Active Aliases</h3>
+          <div id="aliasListContainer">
+            <div class="alias-item">
+              <div>
+                <div style="font-size: 0.8rem; color: var(--muted);">OUTLOOK</div>
+                <div style="font-weight: 600;">user_839@outlook.com</div>
+              </div>
+              <span class="tag" style="margin-bottom: 0;">ACTIVE</span>
+            </div>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-top: 20px;">
+            Incoming emails to any generated address will automatically route here and extract OTP codes.
+          </p>
+        </div>
+
+        <div class="email-inbox">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h3 style="margin: 0; font-size: 1.25rem;">Inbox Messages</h3>
+            <button class="btn btn-ghost" type="button" id="refreshInboxBtn" style="padding: 8px 16px;">Refresh Inbox</button>
+          </div>
+          <div id="emailsListContainer">
+            <div class="email-row">
+              <div>
+                <span class="tag" style="margin-bottom: 4px;">SYSTEM</span>
+                <div style="font-weight: 500; margin-top: 4px;">Welcome to Clear Mail Pro Dashboard!</div>
+                <div style="font-size: 0.85rem; color: var(--muted); margin-top: 2px;">from: support@clearmailpro.com</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="otp-badge">READY</span>
+              </div>
+            </div>
+            <div class="email-row">
+              <div>
+                <span class="tag" style="margin-bottom: 4px; background: rgba(79, 70, 229, 0.2); color: #818cf8;">TIKTOK</span>
+                <div style="font-weight: 500; margin-top: 4px;">Your verification code is</div>
+                <div style="font-size: 0.85rem; color: var(--muted); margin-top: 2px;">to: user_839@outlook.com</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="otp-badge">948 201</span>
+                <button class="copy-btn" type="button" onclick="navigator.clipboard?.writeText('948 201')">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
 
     <footer>
@@ -598,13 +317,17 @@
     </footer>
   </div>
 
+  <!-- AUTH MODAL -->
   <div class="modal-overlay" id="loginModal" aria-hidden="true">
     <div class="modal-content">
       <h2 id="modalTitle">Continue with Google</h2>
       <p style="color: var(--muted); margin: 0 0 18px;">
         Sign in to unlock your inbox features on this device.
       </p>
-      <button class="btn btn-google" type="button" id="googleLoginBtn">Continue with Google</button>
+      <button class="btn-google" type="button" id="googleLoginBtn">
+        <svg height="24" viewBox="0 0 24 24" width="24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
       <button class="btn btn-ghost" style="margin-top: 10px; width: 100%;" type="button" id="cancelLoginBtn">
         Cancel
       </button>
@@ -612,6 +335,24 @@
   </div>
 
   <script>
+    // 1. SUPABASE CONFIGURATION
+    const SUPABASE_URL = "https://curfchstifdiiggltbnq.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_dvNAAB6b3Ep7gnC7sd4stw_8RLMnggR";
+
+    let supabaseClient = null;
+    try {
+      if (
+        window.supabase &&
+        SUPABASE_URL !== "https://curfchstifdiiggltbnq.supabase.co" &&
+        SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
+      ) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (err) {
+      console.error("Supabase initialization failed:", err);
+    }
+
+    // 2. UI ELEMENTS & STATE
     const STORAGE_KEY = "clear_mail_pro_edits_v1";
     const editToggle = document.getElementById("editToggle");
     const editBanner = document.getElementById("editBanner");
@@ -626,18 +367,27 @@
     const cancelLoginBtn = document.getElementById("cancelLoginBtn");
     const useDesktopBtn = document.getElementById("useDesktopBtn");
     const useIphoneBtn = document.getElementById("useIphoneBtn");
-    const phoneMockup = document.getElementById("phoneMockup");
-    const authStatus = document.getElementById("authStatus");
+
+    const landingView = document.getElementById("landingView");
+    const dashboardView = document.getElementById("dashboardView");
+    const landingNavLinks = document.getElementById("landingNavLinks");
+    const dashNavLinks = document.getElementById("dashNavLinks");
+    const signOutBtn = document.getElementById("signOutBtn");
+    const userEmailDisplay = document.getElementById("userEmailDisplay");
+    const avatarInitials = document.getElementById("avatarInitials");
+    const createAliasBtn = document.getElementById("createAliasBtn");
+    const refreshInboxBtn = document.getElementById("refreshInboxBtn");
+    const aliasListContainer = document.getElementById("aliasListContainer");
 
     let selectedDevice = "Desktop";
-    const editables = [...document.querySelectorAll("[data-editable]")];
+    let currentUser = null;
 
+    // 3. EDITABLE SYSTEM
+    const editables = [...document.querySelectorAll("[data-editable]")];
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (Array.isArray(saved) && saved.length === editables.length) {
-        editables.forEach((el, i) => {
-          el.innerHTML = saved[i];
-        });
+        editables.forEach((el, i) => { el.innerHTML = saved[i]; });
       }
     } catch (_) {}
 
@@ -652,17 +402,54 @@
     }
 
     editToggle.addEventListener("click", () => {
-      const isEditing = editBanner.classList.contains("active");
-      setEditMode(!isEditing);
+      setEditMode(!editBanner.classList.contains("active"));
     });
 
     saveEdits.addEventListener("click", () => {
-      const payload = editables.map((el) => el.innerHTML);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(editables.map((el) => el.innerHTML)));
       setEditMode(false);
     });
 
+    // 4. AUTH & DASHBOARD
+    async function checkAuthState() {
+      if (!supabaseClient) return;
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) renderDashboard(session.user);
+        else renderLanding();
+      } catch (err) {
+        console.error("Auth state check error:", err);
+        renderLanding();
+      }
+    }
+
+    function renderDashboard(user) {
+      currentUser = user;
+      landingView.style.display = "none";
+      landingNavLinks.style.display = "none";
+      dashboardView.style.display = "block";
+      dashNavLinks.style.display = "flex";
+
+      const email = user.email || "user@domain.com";
+      userEmailDisplay.textContent = email;
+      avatarInitials.textContent = email.substring(0, 2).toUpperCase();
+
+      closeLoginModal();
+      loadUserEmailData(user.id);
+    }
+
+    function renderLanding() {
+      landingView.style.display = "block";
+      landingNavLinks.style.display = "flex";
+      dashboardView.style.display = "none";
+      dashNavLinks.style.display = "none";
+    }
+
     function openLoginModal(device) {
+      if (!supabaseClient) {
+        alert("Supabase is not configured. Replace SUPABASE_URL in index.html first.");
+        return;
+      }
       selectedDevice = device;
       modalTitle.textContent = `Use on ${device} — Continue with Google`;
       loginModal.classList.add("open");
@@ -678,13 +465,58 @@
     useIphoneBtn.addEventListener("click", () => openLoginModal("iPhone"));
     cancelLoginBtn.addEventListener("click", closeLoginModal);
 
-    googleLoginBtn.addEventListener("click", () => {
-      // Wire this to real Google OAuth / Supabase Auth in production
-      phoneMockup.classList.add("unlocked");
-      authStatus.textContent = `Active on ${selectedDevice} (Google sign-in placeholder enabled).`;
-      closeLoginModal();
+    googleLoginBtn.addEventListener("click", async () => {
+      if (!supabaseClient) return;
+      try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.origin }
+        });
+        if (error) throw error;
+      } catch (err) {
+        alert("Failed to initiate Google Login: " + err.message);
+      }
     });
 
+    signOutBtn.addEventListener("click", async () => {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+      renderLanding();
+    });
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_IN" && session?.user) renderDashboard(session.user);
+        else if (event === "SIGNED_OUT") renderLanding();
+      });
+    }
+
+    // 5. ALIASES & INBOX
+    async function loadUserEmailData(userId) {
+      refreshInboxBtn.textContent = "Loading...";
+      setTimeout(() => { refreshInboxBtn.textContent = "Refresh Inbox"; }, 600);
+    }
+
+    createAliasBtn.addEventListener("click", () => {
+      const domains = ["@outlook.com", "@hotmail.com"];
+      const domain = domains[Math.floor(Math.random() * domains.length)];
+      const alias = "mail_" + Math.random().toString(36).substring(2, 7) + domain;
+
+      const item = document.createElement("div");
+      item.className = "alias-item";
+      item.innerHTML = `
+        <div>
+          <div style="font-size: 0.8rem; color: var(--muted); text-transform: uppercase;">${domain.replace("@", "")}</div>
+          <div style="font-weight: 600;">${alias}</div>
+        </div>
+        <span class="tag" style="margin-bottom: 0; background: rgba(34, 197, 94, 0.2); color: #22c55e;">ACTIVE</span>
+      `;
+      aliasListContainer.prepend(item);
+    });
+
+    refreshInboxBtn.addEventListener("click", () => loadUserEmailData(currentUser?.id || null));
+
+    // 6. DEMO UTILITIES
     copyOtp.addEventListener("click", async () => {
       const text = otpCode.textContent.trim();
       try {
@@ -693,9 +525,7 @@
       } catch (_) {
         copyOtp.textContent = "Ready";
       }
-      setTimeout(() => {
-        copyOtp.textContent = "Copy";
-      }, 1500);
+      setTimeout(() => { copyOtp.textContent = "Copy"; }, 1500);
     });
 
     demoRefresh.addEventListener("click", () => {
@@ -710,6 +540,8 @@
         alert("Add your APK URL to #apkDownloadLink in index.html first.");
       }
     });
+
+    window.addEventListener("DOMContentLoaded", checkAuthState);
   </script>
 </body>
 </html>
