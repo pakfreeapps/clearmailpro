@@ -128,6 +128,14 @@
       color: #090615;
     }
 
+    .btn-google {
+      background: #ffffff;
+      color: #1f2937;
+      width: 100%;
+      margin-top: 12px;
+      font-size: 1rem;
+    }
+
     /* Hero */
     .hero {
       display: grid;
@@ -183,6 +191,32 @@
       flex-wrap: wrap;
     }
 
+    .device-selector {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 28px;
+      max-width: 520px;
+    }
+
+    .device-selector h3 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .device-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .auth-status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--yellow);
+    }
+
     /* Phone Mockup */
     .phone {
       width: 320px;
@@ -193,6 +227,16 @@
       padding: 14px;
       border: 1px solid var(--border);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      opacity: 0.65;
+      filter: blur(3px);
+      transition: opacity 0.25s, filter 0.25s;
+      pointer-events: none;
+    }
+
+    .phone.unlocked {
+      opacity: 1;
+      filter: none;
+      pointer-events: auto;
     }
 
     .screen {
@@ -371,6 +415,31 @@
       flex-wrap: wrap;
     }
 
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 6, 21, 0.85);
+      display: none;
+      place-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: grid;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+
     @media (max-width: 860px) {
       .hero,
       .grid-3 {
@@ -381,8 +450,14 @@
         text-align: center;
       }
 
-      .actions {
+      .actions,
+      .device-buttons {
         justify-content: center;
+      }
+
+      .device-selector {
+        margin-left: auto;
+        margin-right: auto;
       }
     }
   </style>
@@ -425,25 +500,36 @@
             <a class="btn btn-ghost" href="#faq">FAQ</a>
             <a class="btn btn-yellow" href="#download">Download</a>
           </div>
+
+          <div class="device-selector">
+            <h3 data-editable>Choose your device & sign in</h3>
+            <div class="device-buttons">
+              <button class="btn btn-ghost" type="button" id="useDesktopBtn">Use on Desktop</button>
+              <button class="btn btn-ghost" type="button" id="useIphoneBtn">Use on iPhone</button>
+            </div>
+            <div class="auth-status" id="authStatus">Locked — continue with Google to enable features.</div>
+          </div>
         </div>
 
-        <div class="phone">
-          <div class="screen">
-            <div class="screen-top">
-              <span data-editable>Inbox</span>
-              <button class="link-btn" type="button" id="demoRefresh">Refresh</button>
-            </div>
-            <div class="mail-card">
-              <span class="tag">OTP DETECTED</span>
-              <div data-editable>Verification code from service</div>
-              <div class="code-box">
-                <span id="otpCode" data-editable>482 913</span>
-                <button class="copy-btn" type="button" id="copyOtp">Copy</button>
+        <div>
+          <div class="phone" id="phoneMockup">
+            <div class="screen">
+              <div class="screen-top">
+                <span data-editable>Inbox</span>
+                <button class="link-btn" type="button" id="demoRefresh">Refresh</button>
               </div>
-            </div>
-            <div class="mail-card">
-              <span class="tag">ALIAS</span>
-              <div data-editable>irfanpeshawari101@outlook.com</div>
+              <div class="mail-card">
+                <span class="tag">OTP DETECTED</span>
+                <div data-editable>Verification code from service</div>
+                <div class="code-box">
+                  <span id="otpCode" data-editable>482 913</span>
+                  <button class="copy-btn" type="button" id="copyOtp">Copy</button>
+                </div>
+              </div>
+              <div class="mail-card">
+                <span class="tag">ALIAS</span>
+                <div data-editable>irfanpeshawari101@outlook.com</div>
+              </div>
             </div>
           </div>
         </div>
@@ -512,6 +598,19 @@
     </footer>
   </div>
 
+  <div class="modal-overlay" id="loginModal" aria-hidden="true">
+    <div class="modal-content">
+      <h2 id="modalTitle">Continue with Google</h2>
+      <p style="color: var(--muted); margin: 0 0 18px;">
+        Sign in to unlock your inbox features on this device.
+      </p>
+      <button class="btn btn-google" type="button" id="googleLoginBtn">Continue with Google</button>
+      <button class="btn btn-ghost" style="margin-top: 10px; width: 100%;" type="button" id="cancelLoginBtn">
+        Cancel
+      </button>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "clear_mail_pro_edits_v1";
     const editToggle = document.getElementById("editToggle");
@@ -521,10 +620,18 @@
     const otpCode = document.getElementById("otpCode");
     const demoRefresh = document.getElementById("demoRefresh");
     const apkLink = document.getElementById("apkDownloadLink");
+    const loginModal = document.getElementById("loginModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const googleLoginBtn = document.getElementById("googleLoginBtn");
+    const cancelLoginBtn = document.getElementById("cancelLoginBtn");
+    const useDesktopBtn = document.getElementById("useDesktopBtn");
+    const useIphoneBtn = document.getElementById("useIphoneBtn");
+    const phoneMockup = document.getElementById("phoneMockup");
+    const authStatus = document.getElementById("authStatus");
 
+    let selectedDevice = "Desktop";
     const editables = [...document.querySelectorAll("[data-editable]")];
 
-    // Restore saved edits if present
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (Array.isArray(saved) && saved.length === editables.length) {
@@ -553,6 +660,29 @@
       const payload = editables.map((el) => el.innerHTML);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       setEditMode(false);
+    });
+
+    function openLoginModal(device) {
+      selectedDevice = device;
+      modalTitle.textContent = `Use on ${device} — Continue with Google`;
+      loginModal.classList.add("open");
+      loginModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLoginModal() {
+      loginModal.classList.remove("open");
+      loginModal.setAttribute("aria-hidden", "true");
+    }
+
+    useDesktopBtn.addEventListener("click", () => openLoginModal("Desktop"));
+    useIphoneBtn.addEventListener("click", () => openLoginModal("iPhone"));
+    cancelLoginBtn.addEventListener("click", closeLoginModal);
+
+    googleLoginBtn.addEventListener("click", () => {
+      // Wire this to real Google OAuth / Supabase Auth in production
+      phoneMockup.classList.add("unlocked");
+      authStatus.textContent = `Active on ${selectedDevice} (Google sign-in placeholder enabled).`;
+      closeLoginModal();
     });
 
     copyOtp.addEventListener("click", async () => {
