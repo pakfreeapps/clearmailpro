@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clear Mail Pro - Smart, Clean & Secure Email Experience</title>
+    <title>Clear Mail Pro - Ultimate Smart, Clean & Secure Email Experience</title>
     <meta name="description" content="Experience the ultimate smart, clean, and secure email service with Clear Mail Pro. Generate unlimited Outlook and Hotmail aliases with total privacy protection.">
-    <meta name="keywords" content="Clear Mail Pro, secure email, temporary email, Outlook alias, Hotmail generator, privacy focused email">
+    <meta name="keywords" content="Clear Mail Pro, secure email, temporary email, Outlook alias, Hotmail generator, privacy focused email, crypto payment email">
     <style>
         :root {
             --primary-color: #0066cc;
@@ -22,6 +22,7 @@
             padding: 0;
             color: var(--text-dark);
             line-height: 1.6;
+            background-color: #ffffff;
         }
 
         header {
@@ -37,261 +38,84 @@
         }
 
         .logo {
-            font-size: 1.5rem;
-            font-weight: bold;
+            font-size: 1.8rem;
+            font-weight: 800;
             color: var(--primary-color);
+            letter-spacing: 0.5px;
         }
 
         .nav-buttons button {
             margin-left: 10px;
-            padding: 10px 20px;
+            padding: 12px 24px;
             border: none;
-            border-radius: 5px;
+            border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
-            transition: background 0.3s;
+            font-size: 1rem;
+            transition: all 0.3s ease;
         }
 
         .btn-google {
             background-color: #4285F4;
             color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
 
         .btn-google:hover {
             background-color: #357ae8;
+            transform: translateY(-2px);
         }
 
         .btn-install {
             background-color: var(--secondary-color);
             color: #333;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
 
         .btn-install:hover {
             background-color: #e6b800;
+            transform: translateY(-2px);
         }
 
         .hero {
-            background: linear-gradient(135deg, var(--primary-color), #004488);
+            background: linear-gradient(135deg, var(--primary-color), #003366);
             color: white;
             text-align: center;
-            padding: 4rem 2rem;
+            padding: 6rem 2rem;
         }
 
         .hero h1 {
-            font-size: 3rem;
-            margin-bottom: 1rem;
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 900;
         }
 
         .hero p {
-            font-size: 1.2rem;
-            max-width: 800px;
-            margin: 0 auto 2rem;
+            font-size: 1.4rem;
+            max-width: 900px;
+            margin: 0 auto 3rem;
+            opacity: 0.9;
         }
 
-        .features {
-            padding: 4rem 2rem;
+        .cta-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .features-section {
+            padding: 5rem 2rem;
             max-width: 1200px;
             margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
         }
 
-        .feature-box {
-            background: var(--light-bg);
-            padding: 2rem;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
+        .section-title {
             text-align: center;
-        }
-
-        .feature-box h3 {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
             color: var(--primary-color);
         }
 
-        .app-showcase {
-            background: #fff;
-            padding: 4rem 2rem;
-            text-align: center;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .app-showcase h2 {
-            font-size: 2.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .paywall-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.8);
-            justify-content: center;
-            align-items: center;
-            z-index: 2000;
-        }
-
-        .paywall-modal {
-            background: white;
-            padding: 3rem;
-            border-radius: 10px;
-            text-align: center;
-            max-width: 500px;
-            width: 90%;
-            position: relative;
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            background: transparent;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-
-        .btn-binance {
-            background-color: #F0B90B;
-            color: #1a1a1a;
-            padding: 15px 30px;
-            border: none;
-            border-radius: 5px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 20px;
-            width: 100%;
-        }
-
-        .btn-binance:hover {
-            background-color: #d4a00a;
-        }
-
-        footer {
-            background: #333;
-            color: white;
-            text-align: center;
-            padding: 2rem;
-            margin-top: 4rem;
-        }
-
-        footer a {
-            color: var(--secondary-color);
-        }
-    </style>
-</head>
-<body>
-
-<header>
-    <div class="logo">Clear Mail Pro</div>
-    <div class="nav-buttons">
-        <button class="btn-google" onclick="handleGoogleLogin()">Login with Google</button>
-        <button class="btn-install" onclick="alert('Redirecting to APK download...')">Install App</button>
-    </div>
-</header>
-
-<section class="hero">
-    <h1>Smart, Clean & Secure Email Experience</h1>
-    <p>Protect your privacy, manage your inbox effortlessly, and stay free from spam. <strong>Clear Mail Pro</strong> offers unparalleled security and convenience for all your communication needs.</p>
-</section>
-
-<section class="features">
-    <div class="feature-box">
-        <h3>100% Privacy Focused</h3>
-        <p>Keep your personal email address safe from spam, trackers, and unwanted advertisements with our advanced masking technology.</p>
-    </div>
-    <div class="feature-box">
-        <h3>Instant & Reliable</h3>
-        <p>Receive emails in real-time with our fast and lightweight cloud infrastructure designed for maximum uptime.</p>
-    </div>
-    <div class="feature-box">
-        <h3>Clean Interface</h3>
-        <p>Enjoy a clutter-free design with no annoying pop-unders, forced redirects, or intrusive tracking scripts.</p>
-    </div>
-    <div class="feature-box">
-        <h3>Outlook & Hotmail Aliases</h3>
-        <p>Seamlessly generate and manage custom Outlook.com and Hotmail.com email addresses directly from your dashboard.</p>
-    </div>
-    <div class="feature-box">
-        <h3>Cross-Platform Sync</h3>
-        <p>Your subscriptions and generated aliases sync perfectly between our web platform and the dedicated Android application.</p>
-    </div>
-    <div class="feature-box">
-        <h3>Enterprise-Grade Security</h3>
-        <p>Rest easy knowing your data is protected by state-of-the-art encryption and strictly enforced privacy policies.</p>
-    </div>
-</section>
-
-<section class="app-showcase" id="portal">
-    <h2>Access Your Secure Email Portal</h2>
-    <p>Unlock the full power of Clear Mail Pro. Generate Outlook and Hotmail aliases instantly.</p>
-    <button class="btn-google" style="font-size: 1.2rem; padding: 15px 30px;" onclick="handleGoogleLogin()">Authenticate with Google to Continue</button>
-</section>
-
-<div class="paywall-overlay" id="paywallModal">
-    <div class="paywall-modal">
-        <button class="close-btn" aria-label="Close" onclick="closePaywall()">×</button>
-        <h2>Subscription Required</h2>
-        <p>To access the alias generation portal and enjoy unrestricted privacy features, a Pro subscription is required.</p>
-        <h3 style="color: var(--primary-color);">$10 / Month</h3>
-        <p>Complete your payment via Binance Pay to instantly activate your account across both web and mobile.</p>
-        <button class="btn-binance" onclick="handleBinancePayment()">Pay $10 with Binance Pay</button>
-    </div>
-</div>
-
-<footer>
-    <p>© 2026 Clear Mail Pro. All rights reserved. | <a href="#portal">Privacy Policy</a></p>
-</footer>
-
-<script>
-    function handleGoogleLogin() {
-        console.log("Initiating Google Login...");
-        setTimeout(() => {
-            document.getElementById('paywallModal').style.display = 'flex';
-        }, 500);
-    }
-
-    function closePaywall() {
-        document.getElementById('paywallModal').style.display = 'none';
-    }
-
-    function handleBinancePayment() {
-        console.log("Connecting to Binance Pay...");
-        alert("Redirecting to Binance Pay for $10 subscription...");
-
-        setTimeout(() => {
-            alert("Payment Successful! Welcome to Clear Mail Pro.");
-            closePaywall();
-            document.getElementById('portal').innerHTML = `
-                <h2>Email Alias Dashboard</h2>
-                <p>Status: <span style="color: green; font-weight: bold;">PRO Active</span></p>
-                <div style="background: #f0f0f0; padding: 2rem; border-radius: 8px; max-width: 600px; margin: 20px auto;">
-                    <h3>Generate New Alias</h3>
-                    <select id="domainSelect" style="padding: 10px; width: 80%; margin-bottom: 10px;">
-                        <option value="outlook.com">@outlook.com</option>
-                        <option value="hotmail.com">@hotmail.com</option>
-                    </select>
-                    <br>
-                    <input type="text" id="usernameInput" placeholder="username" style="padding: 10px; width: 80%; margin-bottom: 10px;">
-                    <br>
-                    <button class="btn-install" onclick="generateAlias()">Create Alias</button>
-                    <div id="aliasResult" style="margin-top: 20px; font-weight: bold;"></div>
-                </div>
-            `;
-        }, 1200);
-    }
-
-    function generateAlias() {
-        const user = document.getElementById('usernameInput').value.trim();
-        const domain = document.getElementById('domainSelect').value;
-        if (user) {
-            document.getElementById('aliasResult').innerText = "Successfully generated: " + user + "@" + domain;
-        } else {
-            alert("Please enter a username.");
-        }
-    }
-</script>
-
-</body>
-</html>
+        .features-grid {
+            display: grid;
+            grid-template
