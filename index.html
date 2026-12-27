@@ -341,11 +341,7 @@
 
     let supabaseClient = null;
     try {
-      if (
-        window.supabase &&
-        SUPABASE_URL !== "https://curfchstifdiiggltbnq.supabase.co" &&
-        SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
-      ) {
+      if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
     } catch (err) {
@@ -447,7 +443,7 @@
 
     function openLoginModal(device) {
       if (!supabaseClient) {
-        alert("Supabase is not configured. Replace SUPABASE_URL in index.html first.");
+        alert("Supabase is not configured properly.");
         return;
       }
       selectedDevice = device;
