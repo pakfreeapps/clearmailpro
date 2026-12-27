@@ -82,7 +82,7 @@
       <section class="hero">
         <div>
           <h1>Every message, <span class="highlight">right where you need it.</span></h1>
-          <p class="lead">Private receive-only addresses with instant OTP copy and ownership transfer.</p>
+          <p class="lead">Private receive-only addresses with instant OTP copy and ownership transfer。</p>
           <div class="device-selector">
             <h3>Continue directly with Google</h3>
             <div class="device-buttons">
@@ -107,7 +107,7 @@
       </section>
       <section id="how-it-works" style="padding:36px 0;">
         <h2>How it works</h2>
-        <p class="lead">Sign in with Google, generate an alias, receive OTPs, and transfer ownership.</p>
+        <p class="lead">Sign in with Google, generate an alias, receive OTPs, and transfer ownership。</p>
       </section>
       <section id="download" style="padding:36px 0;">
         <a id="apkDownloadLink" class="btn btn-yellow" href="REPLACE_WITH_APK_DOWNLOAD_URL" download>Download APK</a>
@@ -190,9 +190,9 @@
     let currentUser = null;
 
     function escapeHtml(v) {
-      return String(v ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-      }[m]));
+      return String(v ?? "").replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
     }
 
     function switchView(view) {
@@ -212,12 +212,12 @@
       useIphoneBtn.disabled = true;
       authStatus.textContent = "Redirecting to Google (" + device + ")...";
       const redirectTo = window.location.origin + window.location.pathname;
-      const { error } = await supabaseClient.auth.signInWithOAuth({
+      const res = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: redirectTo }
       });
-      if (error) {
-        authStatus.textContent = "Login error: " + error.message;
+      if (res && res.error) {
+        authStatus.textContent = "Login error: " + res.error.message;
         useDesktopBtn.disabled = false;
         useIphoneBtn.disabled = false;
       }
@@ -252,27 +252,29 @@
 
     async function loadAliases() {
       if (!supabaseClient || !currentUser) return;
-      const { data } = await supabaseClient
+      const res = await supabaseClient
         .from("aliases")
         .select("id, email_address, domain")
         .eq("owner_id", currentUser.id);
-      const list = data && data.length ? data : [{ email_address: currentUser.email, domain: "account" }];
+      const data = res && res.data ? res.data : [];
+      const list = data.length ? data : [{ email_address: currentUser.email, domain: "account" }];
       aliasListContainer.innerHTML = list.map(function (a) {
-        return '<div class="alias-item"><span>' + escapeHtml(a.email_address) + '</span><span>ACTIVE</span></div>';
+        return '<div class="alias-item"><span>' + escapeHtml(a.email_address) + "</span><span>ACTIVE</span></div>";
       }).join("");
     }
 
     async function loadEmails() {
       if (!supabaseClient) return;
-      const { data, error } = await supabaseClient
+      const res = await supabaseClient
         .from("emails")
         .select("id, recipient, sender, subject, otp_code")
         .order("created_at", { ascending: false });
-      if (error) {
-        emailsListContainer.innerHTML = "<div>Error: " + escapeHtml(error.message) + "</div>";
+      if (res && res.error) {
+        emailsListContainer.innerHTML = "<div>Error: " + escapeHtml(res.error.message) + "</div>";
         return;
       }
-      if (!data || !data.length) {
+      const data = res && res.data ? res.data : [];
+      if (!data.length) {
         emailsListContainer.innerHTML = '<div style="color:var(--muted);">No incoming emails yet.</div>';
         return;
       }
@@ -299,22 +301,24 @@
 
     async function loadTransferData() {
       if (!supabaseClient || !currentUser) return;
-      const { data: aliases } = await supabaseClient
+      const aliasRes = await supabaseClient
         .from("aliases")
         .select("email_address")
         .eq("owner_id", currentUser.id);
-      const list = aliases && aliases.length ? aliases : [{ email_address: currentUser.email }];
+      const aliases = aliasRes && aliasRes.data ? aliasRes.data : [];
+      const list = aliases.length ? aliases : [{ email_address: currentUser.email }];
       transferAliasSelect.innerHTML = list.map(function (a) {
         return '<option value="' + escapeHtml(a.email_address) + '">' + escapeHtml(a.email_address) + "</option>";
       }).join("");
 
-      const { data: transfers } = await supabaseClient
+      const transRes = await supabaseClient
         .from("address_transfers")
         .select("*")
         .or("sender_id.eq." + currentUser.id + ",recipient_email.eq." + currentUser.email)
         .order("created_at", { ascending: false });
+      const transfers = transRes && transRes.data ? transRes.data : [];
 
-      if (!transfers || !transfers.length) {
+      if (!transfers.length) {
         transfersListContainer.innerHTML = '<div style="color:var(--muted);">No transfer requests.</div>';
         return;
       }
@@ -335,8 +339,8 @@
           const recipientEmail = btn.getAttribute("data-recipient");
           await supabaseClient.from("address_transfers").update({ status: status }).eq("id", id);
           if (status === "approved") {
-            const { data: profile } = await supabaseClient.from("profiles").select("id").eq("email", recipientEmail).maybeSingle();
-            const newOwnerId = (profile && profile.id) || currentUser.id;
+            const profRes = await supabaseClient.from("profiles").select("id").eq("email", recipientEmail).maybeSingle();
+            const newOwnerId = (profRes && profRes.data && profRes.data.id) || currentUser.id;
             await supabaseClient.from("emails").update({ owner_id: newOwnerId }).eq("recipient", aliasAddress);
             await supabaseClient.from("aliases").update({ owner_id: newOwnerId }).eq("email_address", aliasAddress);
           }
@@ -348,14 +352,14 @@
     transferForm.addEventListener("submit", async function (e) {
       e.preventDefault();
       if (!supabaseClient || !currentUser) return;
-      const { error } = await supabaseClient.from("address_transfers").insert([{
+      const res = await supabaseClient.from("address_transfers").insert([{
         sender_id: currentUser.id,
         recipient_email: recipientEmailInput.value.trim().toLowerCase(),
         alias_address: transferAliasSelect.value,
         status: "pending"
       }]);
-      if (error) {
-        alert(error.message);
+      if (res && res.error) {
+        alert(res.error.message);
         return;
       }
       recipientEmailInput.value = "";
@@ -381,10 +385,13 @@
         else switchView("landing");
       });
       window.addEventListener("DOMContentLoaded", async function () {
-        const { data } = await supabaseClient.auth.getSession();
-        if (data && data.session && data.session.user) renderDashboard(data.session.user);
+        const res = await supabaseClient.auth.getSession();
+        if (res && res.data && res.data.session && res.data.session.user) {
+          renderDashboard(res.data.session.user);
+        }
       });
     }
   </script>
 </body>
 </html>
+```
