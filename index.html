@@ -1,121 +1,585 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clear Mail Pro - Ultimate Smart, Clean & Secure Email Experience</title>
-    <meta name="description" content="Experience the ultimate smart, clean, and secure email service with Clear Mail Pro. Generate unlimited Outlook and Hotmail aliases with total privacy protection.">
-    <meta name="keywords" content="Clear Mail Pro, secure email, temporary email, Outlook alias, Hotmail generator, privacy focused email, crypto payment email">
-    <style>
-        :root {
-            --primary-color: #0066cc;
-            --primary-hover: #0052a3;
-            --secondary-color: #ffcc00;
-            --text-dark: #333333;
-            --light-bg: #f9f9f9;
-            --border-color: #dddddd;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clear Mail Pro — Every message, right where you need it.</title>
+  <meta
+    name="description"
+    content="Private, receive-only @outlook.com and @hotmail.com addresses with an inbox that highlights verification codes for one-tap copy."
+  />
+  <style>
+    :root {
+      --bg: #090615;
+      --card: #131023;
+      --text: #ffffff;
+      --muted: #9a96ad;
+      --yellow: #ffd700;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+    }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            color: var(--text-dark);
-            line-height: 1.6;
-            background-color: #ffffff;
-        }
+    * {
+      box-sizing: border-box;
+    }
 
-        header {
-            background: #ffffff;
-            border-bottom: 1px solid var(--border-color);
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
+    html {
+      scroll-behavior: smooth;
+    }
 
-        .logo {
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: var(--primary-color);
-            letter-spacing: 0.5px;
-        }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(255, 215, 0, 0.08), transparent 40%);
+    }
 
-        .nav-buttons button {
-            margin-left: 10px;
-            padding: 12px 24px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-        }
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
 
-        .btn-google {
-            background-color: #4285F4;
-            color: white;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
+    /* Nav */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 0;
+      flex-wrap: wrap;
+    }
 
-        .btn-google:hover {
-            background-color: #357ae8;
-            transform: translateY(-2px);
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.25rem;
+      text-decoration: none;
+      color: var(--text);
+    }
 
-        .btn-install {
-            background-color: var(--secondary-color);
-            color: #333;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
+    .logo-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: #090615;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
 
-        .btn-install:hover {
-            background-color: #e6b800;
-            transform: translateY(-2px);
-        }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
 
-        .hero {
-            background: linear-gradient(135deg, var(--primary-color), #003366);
-            color: white;
-            text-align: center;
-            padding: 6rem 2rem;
-        }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
 
-        .hero h1 {
-            font-size: 3.5rem;
-            margin-bottom: 1.5rem;
-            font-weight: 900;
-        }
+    .nav-links a:hover {
+      color: var(--text);
+    }
 
-        .hero p {
-            font-size: 1.4rem;
-            max-width: 900px;
-            margin: 0 auto 3rem;
-            opacity: 0.9;
-        }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
 
-        .cta-container {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-        }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
 
-        .features-section {
-            padding: 5rem 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
 
-        .section-title {
-            text-align: center;
-            font-size: 2.5rem;
-            margin-bottom: 3rem;
-            color: var(--primary-color);
-        }
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
 
-        .features-grid {
-            display: grid;
-            grid-template
+    .btn-yellow {
+      background: var(--yellow);
+      color: #090615;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+      padding: 48px 0 72px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 215, 0, 0.12);
+      border: 1px solid rgba(255, 215, 0, 0.28);
+      color: var(--yellow);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+    }
+
+    .highlight {
+      color: var(--yellow);
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1.6;
+      margin: 0 0 28px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Phone Mockup */
+    .phone {
+      width: 320px;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #05050a;
+      border-radius: 38px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .screen {
+      background: #12101d;
+      border-radius: 28px;
+      padding: 18px;
+      min-height: 500px;
+    }
+
+    .screen-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .link-btn {
+      background: none;
+      border: 0;
+      color: var(--yellow);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .mail-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 215, 0, 0.16);
+      color: var(--yellow);
+      margin-bottom: 8px;
+    }
+
+    .code-box {
+      margin-top: 10px;
+      background: #1b172c;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--yellow);
+    }
+
+    .copy-btn {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Sections */
+    section.block {
+      padding: 56px 0;
+    }
+
+    .block-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 32px;
+    }
+
+    .block-head h2 {
+      margin: 0 0 10px;
+      font-size: 2.1rem;
+    }
+
+    .block-head p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+    }
+
+    details p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .download-box {
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 24px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .edit-banner {
+      display: none;
+      margin: 8px 0 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 215, 0, 0.14);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      color: var(--yellow);
+      font-size: 0.9rem;
+    }
+
+    .edit-banner.active {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        text-align: center;
+      }
+
+      .actions {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a class="brand" href="#">
+        <span class="logo-box" data-editable>C</span>
+        <span data-editable>Clear Mail Pro</span>
+      </a>
+      <div class="nav-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a href="#download">Download</a>
+        <button class="btn btn-ghost" type="button" id="editToggle">Edit page</button>
+      </div>
+    </nav>
+
+    <div class="edit-banner" id="editBanner">
+      <span>Edit mode is ON — click any highlighted text to edit it directly.</span>
+      <button class="btn btn-yellow" type="button" id="saveEdits">Save changes</button>
+    </div>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="badge" data-editable>
+            <span class="dot"></span>
+            OUTLOOK & HOTMAIL INBOX
+          </div>
+          <h1 data-editable>
+            Every message, <span class="highlight">right where you need it.</span>
+          </h1>
+          <p class="lead" data-editable>
+            Private, receive-only @outlook.com and @hotmail.com addresses with an inbox that highlights the verification code for one-tap copy.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#how-it-works">How it works</a>
+            <a class="btn btn-ghost" href="#faq">FAQ</a>
+            <a class="btn btn-yellow" href="#download">Download</a>
+          </div>
+        </div>
+
+        <div class="phone">
+          <div class="screen">
+            <div class="screen-top">
+              <span data-editable>Inbox</span>
+              <button class="link-btn" type="button" id="demoRefresh">Refresh</button>
+            </div>
+            <div class="mail-card">
+              <span class="tag">OTP DETECTED</span>
+              <div data-editable>Verification code from service</div>
+              <div class="code-box">
+                <span id="otpCode" data-editable>482 913</span>
+                <button class="copy-btn" type="button" id="copyOtp">Copy</button>
+              </div>
+            </div>
+            <div class="mail-card">
+              <span class="tag">ALIAS</span>
+              <div data-editable>irfanpeshawari101@outlook.com</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="block">
+        <div class="block-head">
+          <h2 data-editable>How it works</h2>
+          <p data-editable>Generate an address, paste it where needed, and copy the code.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3 data-editable>1. Create address</h3>
+            <p data-editable>Generate an @outlook.com or @hotmail.com address in the app.</p>
+          </div>
+          <div class="card">
+            <h3 data-editable>2. Receive OTP</h3>
+            <p data-editable>Incoming verification emails land directly in the app inbox.</p>
+          </div>
+          <div class="card">
+            <h3 data-editable>3. Copy in one tap</h3>
+            <p data-editable>Tap Copy to grab the code without digging through folders.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="block">
+        <div class="block-head">
+          <h2 data-editable>FAQ</h2>
+          <p data-editable>Quick answers about domains, privacy, and downloads.</p>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary data-editable>Which domains are supported?</summary>
+            <p data-editable>The app focuses on @outlook.com and @hotmail.com receive-only addresses.</p>
+          </details>
+          <details>
+            <summary data-editable>Why might an OTP take longer or not arrive?</summary>
+            <p data-editable>Third-party platforms can rate-limit, delay, or block verification emails based on sender reputation, IP, or account activity.</p>
+          </details>
+          <details>
+            <summary data-editable>Where do I update the APK download link?</summary>
+            <p data-editable>Replace the <code>href</code> on the <code>#apkDownloadLink</code> anchor in <code>index.html</code> with your release URL.</p>
+          </details>
+        </div>
+      </section>
+
+      <section id="download" class="block">
+        <div class="download-box">
+          <h2 data-editable>Download the app</h2>
+          <p class="lead" data-editable>Hook your release APK URL into the button below once uploaded.</p>
+          <a
+            id="apkDownloadLink"
+            class="btn btn-primary"
+            href="REPLACE_WITH_APK_DOWNLOAD_URL"
+            download
+          >
+            Download APK
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span data-editable>© 2026 Clear Mail Pro</span>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "clear_mail_pro_edits_v1";
+    const editToggle = document.getElementById("editToggle");
+    const editBanner = document.getElementById("editBanner");
+    const saveEdits = document.getElementById("saveEdits");
+    const copyOtp = document.getElementById("copyOtp");
+    const otpCode = document.getElementById("otpCode");
+    const demoRefresh = document.getElementById("demoRefresh");
+    const apkLink = document.getElementById("apkDownloadLink");
+
+    const editables = [...document.querySelectorAll("[data-editable]")];
+
+    // Restore saved edits if present
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(saved) && saved.length === editables.length) {
+        editables.forEach((el, i) => {
+          el.innerHTML = saved[i];
+        });
+      }
+    } catch (_) {}
+
+    function setEditMode(enabled) {
+      editBanner.classList.toggle("active", enabled);
+      editToggle.textContent = enabled ? "Exit edit" : "Edit page";
+      editables.forEach((el) => {
+        el.contentEditable = enabled ? "true" : "false";
+        el.style.outline = enabled ? "1px dashed rgba(255, 215, 0, 0.65)" : "";
+        el.style.borderRadius = enabled ? "6px" : "";
+      });
+    }
+
+    editToggle.addEventListener("click", () => {
+      const isEditing = editBanner.classList.contains("active");
+      setEditMode(!isEditing);
+    });
+
+    saveEdits.addEventListener("click", () => {
+      const payload = editables.map((el) => el.innerHTML);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      setEditMode(false);
+    });
+
+    copyOtp.addEventListener("click", async () => {
+      const text = otpCode.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyOtp.textContent = "Copied";
+      } catch (_) {
+        copyOtp.textContent = "Ready";
+      }
+      setTimeout(() => {
+        copyOtp.textContent = "Copy";
+      }, 1500);
+    });
+
+    demoRefresh.addEventListener("click", () => {
+      const a = String(Math.floor(100 + Math.random() * 900));
+      const b = String(Math.floor(100 + Math.random() * 900));
+      otpCode.textContent = `${a} ${b}`;
+    });
+
+    apkLink.addEventListener("click", (e) => {
+      if (apkLink.getAttribute("href") === "REPLACE_WITH_APK_DOWNLOAD_URL") {
+        e.preventDefault();
+        alert("Add your APK URL to #apkDownloadLink in index.html first.");
+      }
+    });
+  </script>
+</body>
+</html>
