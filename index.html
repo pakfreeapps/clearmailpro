@@ -29,11 +29,12 @@
       flex-direction: column;
     }
     .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; width: 100%; }
-    nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; flex-wrap: wrap; position: relative; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--text); }
     .logo-box { width: 38px; height: 38px; border-radius: 10px; background: var(--yellow); color: #090615; display: grid; place-items: center; font-weight: 900; }
-    .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-left: auto; }
     .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+    .nav-auth-group { display: flex; align-items: center; gap: 12px; margin-left: 16px; border-left: 1px solid var(--border); padding-left: 16px; }
     .btn { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #fff; }
@@ -59,7 +60,7 @@
     .alias-item { padding: 12px; background: #1b172c; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .email-card { background: #1b172c; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); }
     .otp-badge { background: rgba(255, 215, 0, 0.2); color: var(--yellow); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-weight: 700; }
-    .user-email-display { font-size: 0.9rem; color: var(--yellow); font-weight: bold; margin-right: 12px; display: none; background: rgba(255,255,255,0.05); padding: 6px 12px; border-radius: 8px; }
+    .user-email-display { font-size: 0.9rem; color: var(--yellow); font-weight: bold; display: none; background: rgba(255,255,255,0.05); padding: 6px 12px; border-radius: 8px; }
 
     .section-title { font-size: 2.2rem; text-align: center; margin-bottom: 16px; }
     .section-desc { text-align: center; color: var(--muted); max-width: 700px; margin: 0 auto 48px; line-height: 1.6; }
@@ -73,11 +74,6 @@
     .faq-question { width: 100%; text-align: left; background: none; border: none; padding: 20px; color: var(--text); font-weight: 600; font-size: 1.1rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .faq-answer { padding: 0 20px 20px; color: var(--muted); line-height: 1.6; font-size: 0.95rem; display: none; }
 
-    .privacy-container { max-width: 900px; margin: 0 auto 64px; padding: 32px; border-radius: 20px; background: var(--card); border: 1px solid var(--border); }
-    .privacy-container h2 { font-size: 2rem; margin-top: 0; margin-bottom: 24px; text-align: center; color: var(--yellow); }
-    .privacy-container h3 { font-size: 1.3rem; color: var(--text); margin-top: 28px; margin-bottom: 12px; }
-    .privacy-container p, .privacy-container li { color: var(--muted); line-height: 1.7; margin-bottom: 14px; }
-
     footer { margin-top: auto; padding: 48px 0; border-top: 1px solid var(--border); background: #05050A; }
     .footer-content { display: grid; grid-template-columns: 1.2fr 2fr 1fr 1fr; gap: 36px; margin-bottom: 32px; align-items: start; }
     .footer-col h4 { color: var(--yellow); margin-top: 0; margin-bottom: 16px; font-size: 1.1rem; }
@@ -88,6 +84,8 @@
 
     @media (max-width: 860px) {
       .hero, .inbox-grid, .footer-content { grid-template-columns: 1fr; }
+      .nav-links { margin-left: 0; width: 100%; justify-content: flex-start; margin-top: 16px; }
+      .nav-auth-group { border-left: none; padding-left: 0; width: 100%; justify-content: space-between; }
     }
   </style>
 </head>
@@ -105,10 +103,12 @@
         <a href="#download">Download App</a>
         <a href="#demo">Live Demo</a>
         <a href="#faq">FAQ</a>
-        <a href="#privacy">Privacy</a>
         <a href="#dashboardView" id="navDashBtn" style="display:none;">Dashboard</a>
+      </div>
+      <div class="nav-auth-group">
         <span id="userEmailDisplay" class="user-email-display"></span>
         <button id="authBtn" class="btn btn-primary" type="button">Sign In</button>
+        <button id="signOutBtn" class="btn btn-danger" type="button" style="display:none;">Sign Out</button>
       </div>
     </nav>
 
@@ -121,14 +121,14 @@
           <div id="download" class="download-app-section">
             <h2>Get the Clear Mail Pro App</h2>
             <p style="color: var(--muted); margin-bottom: 16px;">Experience seamless email forwarding and real-time security alerts directly on your device.</p>
-            <a href="#" class="btn btn-yellow" style="font-size: 1.1rem; padding: 16px 32px;" onclick="alert('Download link initialized!'); return false;">📥 Download App Now</a>
+            <a href="#" class="btn btn-yellow" style="font-size: 1.1rem; padding: 16px 32px;" onclick="alert('Download link initialized!'); return false;">Download App Now</a>
           </div>
 
           <div class="device-selector">
             <label>Select Your Platform for Setup</label>
             <div class="device-buttons" style="margin-top: 12px;">
-              <button type="button" class="btn btn-ghost" onclick="selectPlatform('desktop')">💻 Use on Desktop</button>
-              <button type="button" class="btn btn-ghost" onclick="selectPlatform('ios')">🍎 Use on iOS</button>
+              <button type="button" class="btn btn-ghost" onclick="selectPlatform('desktop')">Use on Desktop</button>
+              <button type="button" class="btn btn-ghost" onclick="selectPlatform('ios')">Use on iOS</button>
             </div>
             <div id="statusMsg" class="status-msg"></div>
           </div>
@@ -150,15 +150,15 @@
 
         <div class="features-grid">
           <div class="feature-card">
-            <h3>🔒 Zero Data Retention</h3>
+            <h3>Zero Data Retention</h3>
             <p style="color: var(--muted); line-height: 1.6;">We do not store your personal emails. Verification codes are processed securely via encrypted edge routes and forwarded instantly.</p>
           </div>
           <div class="feature-card">
-            <h3>⚡ Instant Routing</h3>
+            <h3>Instant Routing</h3>
             <p style="color: var(--muted); line-height: 1.6;">Our custom Cloudflare and Supabase edge architecture guarantees near-instant OTP delivery without perceptible latency.</p>
           </div>
           <div class="feature-card">
-            <h3>🛡️ Anti-Spam Shield</h3>
+            <h3>Anti-Spam Shield</h3>
             <p style="color: var(--muted); line-height: 1.6;">Protect your primary identity. Use dedicated aliases for sign-ups and eliminate marketing spam permanently.</p>
           </div>
         </div>
@@ -170,17 +170,17 @@
 
         <div class="features-grid">
           <div class="feature-card" style="border-color: var(--yellow);">
-            <div style="font-size: 2rem; margin-bottom: 12px; color: var(--yellow);">1️⃣</div>
+            <div style="font-size: 2rem; margin-bottom: 12px; color: var(--yellow);">1</div>
             <h3>Connect Domain</h3>
             <p style="color: var(--muted); line-height: 1.6;">Add your custom domain to our routing engine to unlock unlimited secure forwarding aliases instantly.</p>
           </div>
           <div class="feature-card" style="border-color: var(--accent);">
-            <div style="font-size: 2rem; margin-bottom: 12px; color: var(--accent);">2️⃣</div>
+            <div style="font-size: 2rem; margin-bottom: 12px; color: var(--accent);">2</div>
             <h3>Generate Alias</h3>
             <p style="color: var(--muted); line-height: 1.6;">Create unique address prefixes for every service you register with. Maintain total control over your digital footprint.</p>
           </div>
           <div class="feature-card" style="border-color: var(--success);">
-            <div style="font-size: 2rem; margin-bottom: 12px; color: var(--success);">3️⃣</div>
+            <div style="font-size: 2rem; margin-bottom: 12px; color: var(--success);">3</div>
             <h3>Receive OTPs</h3>
             <p style="color: var(--muted); line-height: 1.6;">Authentication codes arrive cleanly formatted in your dashboard or get forwarded directly to your primary inbox.</p>
           </div>
@@ -200,7 +200,7 @@
         </div>
         <div>
           <div style="background: var(--card); padding: 28px; border-radius: 20px; border: 1px solid var(--border);">
-            <h3>💡 Pro Tip</h3>
+            <h3>Pro Tip</h3>
             <p style="color: var(--muted); line-height: 1.6;">You can use wildcards or specific routing tags to organize incoming mail automatically. Check your active aliases in the dashboard to manage active forwarding rules.</p>
           </div>
         </div>
@@ -242,8 +242,7 @@
           <p style="color: var(--muted); margin: 0;">Manage your forwarding rules and aliases.</p>
         </div>
         <div>
-          <button class="btn btn-primary" type="button" onclick="switchView('transfer')">+ New Alias</button>
-          <button id="signOutBtn" class="btn btn-danger" type="button">Sign Out</button>
+          <button class="btn btn-primary" type="button" onclick="switchView('transfer')">+ Create New Address</button>
         </div>
       </div>
 
@@ -274,32 +273,12 @@
         <label for="domainSelect" style="margin-top: 16px; display: block;">Domain</label>
         <select id="domainSelect">
           <option value="clearmailpro.com">clearmailpro.com</option>
+          <option value="outlook.com">outlook.com</option>
+          <option value="hotmail.com">hotmail.com</option>
         </select>
 
         <button class="btn btn-primary" type="button" style="margin-top: 28px; width: 100%;" onclick="createAlias()">Create & Activate Forwarding</button>
       </div>
-    </section>
-
-    <section id="privacy" class="privacy-container">
-      <h2>Privacy Policy</h2>
-      <p style="text-align: center; font-size: 0.95rem; margin-bottom: 32px;">Last updated: December 2026</p>
-
-      <p>Clear Mail Pro operates under a strict privacy-first framework. We deeply respect your personal data and are committed to ensuring your digital communications remain entirely secure and confidential.</p>
-
-      <h3>1. Information We Collect</h3>
-      <p>When you authenticate using third-party providers (such as Google OAuth), we securely access and store your basic profile information, specifically your verified email address. This is strictly utilized to authenticate your identity and manage your personalized routing rules and aliases.</p>
-
-      <h3>2. How We Process Your Communications</h3>
-      <p>Our infrastructure intercepts incoming emails containing verification codes and transactional alerts. We route these payloads directly to your designated dashboard or forwarding destination. Crucially, we do not read, analyze, or permanently archive the body content of your personal correspondence.</p>
-
-      <h3>3. Data Security & Architecture</h3>
-      <p>All routing operations are handled via isolated, encrypted edge functions. Your API keys, environmental secrets, and routing configurations are heavily encrypted and never exposed to client-side environments.</p>
-
-      <h3>4. Third-Party Infrastructure</h3>
-      <p>We rely on industry-standard infrastructure providers including Supabase for database management and user authentication. These services adhere to rigorous global security standards.</p>
-
-      <h3>5. Contacting Us</h3>
-      <p>If you have any questions regarding this Privacy Policy or your data practices, please reach out to us at <a href="mailto:support@clearmailpro.com" class="support-mail">support@clearmailpro.com</a>.</p>
     </section>
   </div>
 
@@ -344,7 +323,7 @@
         <div class="footer-col">
           <h4>Legal</h4>
           <ul>
-            <li><a href="#privacy" style="color: var(--muted); text-decoration: none;">Privacy Policy</a></li>
+            <li><a href="privacy.html" style="color: var(--muted); text-decoration: none;">Privacy Policy</a></li>
             <li><a href="#" onclick="alert('Terms of Service: By using Clear Mail Pro you agree to responsible routing.'); return false;" style="color: var(--muted); text-decoration: none;">Terms of Service</a></li>
           </ul>
         </div>
@@ -424,7 +403,7 @@
         msg.textContent = "Desktop environment configuration loaded.";
         screen.innerHTML = `
           <div style="padding: 16px; border: 1px dashed var(--border); border-radius: 12px; margin-top: 16px;">
-            <div style="font-weight: 700; color: var(--yellow); margin-bottom: 6px;">💻 Desktop Integration</div>
+            <div style="font-weight: 700; color: var(--yellow); margin-bottom: 6px;">Desktop Integration</div>
             <p style="color: var(--muted); font-size: 0.85rem; margin-top: 8px; line-height: 1.4;">Configure your native mail client or browser extension to auto-forward incoming OTPs directly to your primary inbox.</p>
             <div class="code-box"><span>Auto-Forward Active</span></div>
           </div>
@@ -433,7 +412,7 @@
         msg.textContent = "iOS Universal Link initialized.";
         screen.innerHTML = `
           <div style="padding: 16px; border: 1px dashed var(--border); border-radius: 12px; margin-top: 16px;">
-            <div style="font-weight: 700; color: var(--accent); margin-bottom: 6px;">🍎 iOS Deep Link Ready</div>
+            <div style="font-weight: 700; color: var(--accent); margin-bottom: 6px;">iOS Deep Link Ready</div>
             <p style="color: var(--muted); font-size: 0.85rem; margin-top: 8px; line-height: 1.4;">Tap below to trigger the secure App Store redirect for instant push notifications.</p>
             <div class="code-box"><span style="font-size: 0.9rem;">https://clearmailpro.com/auth</span></div>
           </div>
@@ -463,6 +442,8 @@
       document.getElementById("userEmailDisplay").textContent = "";
       switchView("main");
       document.getElementById("navDashBtn").style.display = "none";
+      document.getElementById("authBtn").style.display = "inline-flex";
+      document.getElementById("signOutBtn").style.display = "none";
       document.getElementById("authBtn").textContent = "Sign In";
       document.getElementById("authBtn").onclick = handleSignIn;
     }
@@ -480,7 +461,7 @@
         { owner_id: user.id, email_address: fullEmail }
       ]);
       if (error) return alert(error.message);
-      alert("Alias created!");
+      alert("Address created!");
       switchView("dashboard");
       loadDashboard();
     }
@@ -492,7 +473,7 @@
 
       const emailDisplay = document.getElementById("userEmailDisplay");
       if (user.email) {
-        emailDisplay.textContent = `Logged in as: ${user.email}`;
+        emailDisplay.textContent = `${user.email}`;
         emailDisplay.style.display = "inline";
       }
 
@@ -532,12 +513,12 @@
       supabaseClient.auth.onAuthStateChange(async (_event, session) => {
         if (session && session.user) {
           document.getElementById("navDashBtn").style.display = "inline";
-          document.getElementById("authBtn").textContent = "Dashboard";
-          document.getElementById("authBtn").onclick = () => switchView("dashboard");
+          document.getElementById("authBtn").style.display = "none";
+          document.getElementById("signOutBtn").style.display = "inline-flex";
 
           const emailDisplay = document.getElementById("userEmailDisplay");
           if (session.user.email) {
-            emailDisplay.textContent = `Logged in as: ${session.user.email}`;
+            emailDisplay.textContent = `${session.user.email}`;
             emailDisplay.style.display = "inline";
           }
           await loadDashboard();
@@ -549,10 +530,10 @@
       supabaseClient.auth.getUser().then(({ data: { user } }) => {
         if (user && user.email) {
           document.getElementById("navDashBtn").style.display = "inline";
-          document.getElementById("authBtn").textContent = "Dashboard";
-          document.getElementById("authBtn").onclick = () => switchView("dashboard");
+          document.getElementById("authBtn").style.display = "none";
+          document.getElementById("signOutBtn").style.display = "inline-flex";
           const emailDisplay = document.getElementById("userEmailDisplay");
-          emailDisplay.textContent = `Logged in as: ${user.email}`;
+          emailDisplay.textContent = `${user.email}`;
           emailDisplay.style.display = "inline";
           loadDashboard();
         }
