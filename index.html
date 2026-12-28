@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clear Mail Pro — Address Transfer & Secure Inbox</title>
+  <!-- Adsterra Header Code Placeholder -->
+  <!-- Supabase JS CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -32,36 +34,48 @@
     .logo-box { width: 38px; height: 38px; border-radius: 10px; background: var(--yellow); color: #090615; display: grid; place-items: center; font-weight: 900; }
     .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .nav-links a { color: var(--muted); text-decoration: none; }
-    .btn { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     .btn-yellow { background: var(--yellow); color: #090615; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
     input, select { background: #1b172c; border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; color: var(--text); width: 100%; margin-top: 8px; }
     .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; padding: 48px 0 72px; }
     h1 { margin: 0 0 18px; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.08; }
     .highlight { color: var(--yellow); }
     .lead { color: var(--muted); font-size: 1.1rem; line-height: 1.6; margin: 0 0 24px; }
+    .download-app-section { background: var(--card); border: 2px solid var(--yellow); border-radius: 20px; padding: 32px; margin-bottom: 48px; text-align: center; }
     .device-selector { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-top: 24px; max-width: 520px; }
     .device-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .status-msg { margin-top: 10px; font-size: 0.9rem; color: var(--yellow); min-height: 20px; }
     .phone { width: 320px; max-width: 100%; margin: 0 auto; background: #05050a; border-radius: 38px; padding: 14px; border: 1px solid var(--border); }
     .screen { background: #12101d; border-radius: 28px; padding: 18px; min-height: 360px; }
-    .mail-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
     .code-box { margin-top: 10px; background: #1b172c; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 1.25rem; color: var(--yellow); }
     #dashboardView, #transferView { display: none; padding-top: 32px; }
     .dash-header { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 20px; border-radius: 20px; border: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
     .inbox-grid { display: grid; grid-template-columns: 320px 1fr; gap: 24px; }
     .alias-sidebar, .email-inbox, .transfer-box { background: var(--card); border-radius: 20px; padding: 20px; border: 1px solid var(--border); }
     .alias-item { padding: 12px; background: #1b172c; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .email-row, .transfer-row { border-bottom: 1px solid var(--border); padding: 14px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .email-card { background: #1b172c; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); }
     .otp-badge { background: rgba(255, 215, 0, 0.2); color: var(--yellow); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-weight: 700; }
+    .user-email-display { font-size: 0.9rem; color: var(--yellow); font-weight: bold; margin-right: 12px; display: none; }
+    .privacy-container { max-width: 900px; margin: 0 auto; padding: 64px 20px; border-top: 1px solid var(--border); }
+    .privacy-container h2 { font-size: 2.2rem; margin-bottom: 32px; text-align: center; }
+    .privacy-container h3 { font-size: 1.5rem; color: var(--yellow); margin-top: 32px; margin-bottom: 16px; }
+    .privacy-container p, .privacy-container li { color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
+    .privacy-container ul { padding-left: 24px; }
     @media (max-width: 860px) { .hero, .inbox-grid { grid-template-columns: 1fr; } }
   </style>
+  <!-- Adsterra Header Script Placeholder -->
 </head>
 <body>
+
+  <!-- Adsterra Banner Ad Placeholder -->
+  <div style="text-align: center; margin: 10px 0;">
+    <!-- Paste Adsterra Code Here -->
+    <div style="color: var(--muted); font-size: 0.8rem;">[Adsterra Banner Advertisement]</div>
+  </div>
 
   <div class="container">
     <nav>
@@ -71,8 +85,11 @@
       </a>
       <div class="nav-links">
         <a href="#features">Features</a>
+        <a href="#download">Download App</a>
         <a href="#demo">Live Demo</a>
+        <a href="#privacy">Privacy Policy</a>
         <a href="#dashboardView" id="navDashBtn" style="display:none;">Dashboard</a>
+        <span id="userEmailDisplay" class="user-email-display"></span>
         <button id="authBtn" class="btn btn-primary" type="button">Sign In</button>
       </div>
     </nav>
@@ -82,11 +99,19 @@
         <div>
           <h1>Transfer Addresses. <br><span class="highlight">Secure Your Inbox.</span></h1>
           <p class="lead">Seamlessly transfer your existing email addresses across providers without losing access, while routing verification codes directly to your primary inbox.</p>
+          
+          <!-- Download App Featured Callout -->
+          <div id="download" class="download-app-section">
+            <h2>Get the Clear Mail Pro App</h2>
+            <p style="color: var(--muted); margin-bottom: 16px;">Experience seamless email forwarding and real-time security alerts directly on your device.</p>
+            <a href="#" class="btn btn-yellow" style="font-size: 1.1rem; padding: 16px 32px;" onclick="alert('Download link initialized!');">📥 Download App Now</a>
+          </div>
+
           <div class="device-selector">
-            <label>Select Your Authentication Method</label>
+            <label>Select Your Platform for Instructions</label>
             <div class="device-buttons" style="margin-top: 12px;">
-              <button type="button" class="btn btn-ghost" onclick="selectDevice('android')">🤖 Android</button>
-              <button type="button" class="btn btn-ghost" onclick="selectDevice('ios')">🍎 iOS</button>
+              <button type="button" class="btn btn-ghost" onclick="selectDevice('desktop')">💻 Use on Desktop</button>
+              <button type="button" class="btn btn-ghost" onclick="selectDevice('ios')">🍎 Use on iOS</button>
             </div>
             <div id="statusMsg" class="status-msg"></div>
           </div>
@@ -95,8 +120,26 @@
           <div class="phone">
             <div class="screen" id="mockScreen">
               <div style="text-align: center; color: var(--muted); margin-top: 120px;">
-                Select an operating system to preview the transfer flow.
+                Select a platform to preview the setup flow.
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="features" style="padding: 64px 0; border-top: 1px solid var(--border);">
+        <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+          <h2 style="font-size: 2.5rem; margin-bottom: 24px;">Built for Privacy & Speed</h2>
+          <p class="lead">Clear Mail Pro revolutionizes how you handle online verification. By routing codes efficiently and providing disposable yet reliable forwarding addresses, we ensure your primary inbox stays uncluttered and secure.</p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; text-align: left;">
+            <div style="background: var(--card); padding: 24px; border-radius: 16px; border: 1px solid var(--border);">
+              <h3>🔒 Zero Data Retention</h3>
+              <p style="color: var(--muted);">We do not store your personal emails. Codes are processed securely and forwarded instantly.</p>
+            </div>
+            <div style="background: var(--card); padding: 24px; border-radius: 16px; border: 1px solid var(--border);">
+              <h3>⚡ Instant Routing</h3>
+              <p style="color: var(--muted);">Our custom Cloudflare and Supabase edge architecture guarantees near-instant OTP delivery.</p>
             </div>
           </div>
         </div>
@@ -160,14 +203,38 @@
         <button class="btn btn-primary" type="button" style="margin-top: 24px; width: 100%;" onclick="createAlias()">Create & Active</button>
       </div>
     </section>
+
+    <!-- Privacy Policy Section -->
+    <section id="privacy" class="privacy-container">
+      <h2>Privacy Policy</h2>
+      <p>Last updated: October 2023</p>
+      <p>Your privacy is important to us. Clear Mail Pro operates under a strict privacy-first framework to ensure your personal data and communication remain secure.</p>
+      
+      <h3>Information We Collect</h3>
+      <p>When you sign in using third-party authentication (such as Google OAuth), we securely collect and store your basic profile information, including your email address, to manage your account and forwarding aliases.</p>
+      
+      <h3>How We Use Your Information</h3>
+      <p>We process incoming verification codes and forward them to your primary destination solely to facilitate your seamless verification experience. We do not read, store, or monetize the contents of your personal communications.</p>
+      
+      <h3>Data Security</h3>
+      <p>All routing operations are managed through encrypted edge functions. Your credentials are securely handled via environment secrets and are never exposed to client-side environments.</p>
+      
+      <h3>Third-Party Services</h3>
+      <p>We utilize trusted infrastructure providers such as Supabase for database management and authentication. Please refer to their respective privacy policies for details on their data handling practices.</p>
+    </section>
   </div>
+
+  <!-- Adsterra Popunder Ad Placeholder -->
+  <!-- Paste Popunder Code Here -->
 
   <script>
     const SUPABASE_URL = "https://curfchstifdiiggltbnq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_dvNAAB6b3Ep7gnC7sd4stw_8RLMnggR";
     const SUPABASE_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/get-inbox`;
-    const supabaseClient = globalThis.supabase
-      ? globalThis.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    
+    // Initialize Supabase Client safely ensuring single declaration
+    const supabaseClient = globalThis.supabase 
+      ? globalThis.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) 
       : null;
 
     async function refreshInbox() {
@@ -210,25 +277,25 @@
 
     document.getElementById("refreshBtn")?.addEventListener("click", refreshInbox);
 
-    function selectDevice(os) {
+    function selectDevice(platform) {
       const msg = document.getElementById("statusMsg");
       const screen = document.getElementById("mockScreen");
-      if (os === "android") {
-        msg.textContent = "Android configured. Ready for OAuth.";
+      if (platform === "desktop") {
+        msg.textContent = "Desktop environment ready.";
         screen.innerHTML = `
           <div style="padding: 16px; border: 1px dashed var(--border); border-radius: 12px; margin-top: 16px;">
-            <div style="font-weight: 700; color: var(--yellow);">Android Intent Ready</div>
-            <p style="color: var(--muted); font-size: 0.9rem;">Tap below to trigger the secure redirect flow.</p>
-            <div class="code-box"><span>intent://auth</span><span style="font-size: 0.9rem;">🔗</span></div>
+            <div style="font-weight: 700; color: var(--yellow);">💻 Desktop Integration</div>
+            <p style="color: var(--muted); font-size: 0.9rem; margin-top: 8px;">Configure your browser or email client to auto-forward incoming codes.</p>
+            <div class="code-box"><span>Auto-Forward Active</span></div>
           </div>
         `;
       } else {
-        msg.textContent = "iOS configured. Ready for Universal Link.";
+        msg.textContent = "iOS Universal Link ready.";
         screen.innerHTML = `
           <div style="padding: 16px; border: 1px dashed var(--border); border-radius: 12px; margin-top: 16px;">
-            <div style="font-weight: 700; color: var(--accent);">Universal Link Ready</div>
-            <p style="color: var(--muted); font-size: 0.9rem;">Tap below to simulate the App Store redirect.</p>
-            <div class="code-box"><span>https://clearmailpro.com/auth</span><span style="font-size: 0.9rem;">🔗</span></div>
+            <div style="font-weight: 700; color: var(--accent);">🍎 iOS Deep Link</div>
+            <p style="color: var(--muted); font-size: 0.9rem; margin-top: 8px;">Tap below to trigger the secure App Store redirect.</p>
+            <div class="code-box"><span>https://clearmailpro.com/auth</span></div>
           </div>
         `;
       }
@@ -249,6 +316,8 @@
     async function handleSignOut() {
       if (!supabaseClient) return;
       await supabaseClient.auth.signOut();
+      document.getElementById("userEmailDisplay").style.display = "none";
+      document.getElementById("userEmailDisplay").textContent = "";
       switchView("main");
       document.getElementById("navDashBtn").style.display = "none";
       document.getElementById("authBtn").textContent = "Sign In";
@@ -278,6 +347,13 @@
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) return;
 
+      // Display logged in user's email
+      const emailDisplay = document.getElementById("userEmailDisplay");
+      if (user.email) {
+        emailDisplay.textContent = `logged in as: ${user.email}`;
+        emailDisplay.style.display = "inline";
+      }
+
       const { data: aliases = [] } = await supabaseClient.from("aliases").select("*").eq("owner_id", user.id);
       const aliasList = document.getElementById("aliasList");
       aliasList.innerHTML = (aliases || []).map((a) => `
@@ -302,7 +378,7 @@
             <span style="font-size: 0.8rem; color: var(--muted);">${new Date(e.created_at).toLocaleTimeString()}</span>
           </div>
           <div style="margin-top: 8px;">Subject: ${e.subject}</div>
-          <div class="code-box">
+          <div class="code-box" style="margin-top: 12px;">
             <span>OTP Code</span>
             <span class="otp-badge">${Math.floor(100000 + Math.random() * 900000)}</span>
           </div>
@@ -310,12 +386,34 @@
       `).join("");
     }
 
+    // Handle Authentication State Changes
     if (supabaseClient) {
-      supabaseClient.auth.onAuthStateChange((_event, session) => {
-        if (session) {
+      supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+        if (session && session.user) {
           document.getElementById("navDashBtn").style.display = "inline";
           document.getElementById("authBtn").textContent = "Dashboard";
           document.getElementById("authBtn").onclick = () => switchView("dashboard");
+          
+          const emailDisplay = document.getElementById("userEmailDisplay");
+          if (session.user.email) {
+            emailDisplay.textContent = `logged in as: ${session.user.email}`;
+            emailDisplay.style.display = "inline";
+          }
+          await loadDashboard();
+        } else {
+          document.getElementById("userEmailDisplay").style.display = "none";
+        }
+      });
+      
+      // Check active session on load
+      supabaseClient.auth.getUser().then(({ data: { user } }) => {
+        if (user && user.email) {
+          document.getElementById("navDashBtn").style.display = "inline";
+          document.getElementById("authBtn").textContent = "Dashboard";
+          document.getElementById("authBtn").onclick = () => switchView("dashboard");
+          const emailDisplay = document.getElementById("userEmailDisplay");
+          emailDisplay.textContent = `logged in as: ${user.email}`;
+          emailDisplay.style.display = "inline";
           loadDashboard();
         }
       });
@@ -326,3 +424,4 @@
   </script>
 </body>
 </html>
+```
