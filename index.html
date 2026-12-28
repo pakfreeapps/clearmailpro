@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,7 +73,7 @@
         <a href="#features">Features</a>
         <a href="#demo">Live Demo</a>
         <a href="#dashboardView" id="navDashBtn" style="display:none;">Dashboard</a>
-        <button id="authBtn" class="btn btn-primary">Sign In</button>
+        <button id="authBtn" class="btn btn-primary" type="button">Sign In</button>
       </div>
     </nav>
 
@@ -124,8 +123,8 @@
           <p style="color: var(--muted); margin: 0;">Manage your forwarding rules and aliases.</p>
         </div>
         <div>
-          <button class="btn btn-primary" onclick="switchView('transfer')">+ New Alias</button>
-          <button id="signOutBtn" class="btn btn-danger">Sign Out</button>
+          <button class="btn btn-primary" type="button" onclick="switchView('transfer')">+ New Alias</button>
+          <button id="signOutBtn" class="btn btn-danger" type="button">Sign Out</button>
         </div>
       </div>
 
@@ -147,7 +146,7 @@
           <h2>Setup New Transfer</h2>
           <p style="color: var(--muted); margin: 0;">Configure your email settings.</p>
         </div>
-        <button class="btn btn-ghost" onclick="switchView('dashboard')">Back to Dashboard</button>
+        <button class="btn btn-ghost" type="button" onclick="switchView('dashboard')">Back to Dashboard</button>
       </div>
       <div class="transfer-box" style="max-width: 600px; margin: 0 auto;">
         <label for="aliasInput">Desired Alias</label>
@@ -158,7 +157,7 @@
           <option value="clearmailpro.com">clearmailpro.com</option>
         </select>
 
-        <button class="btn btn-primary" style="margin-top: 24px; width: 100%;" onclick="createAlias()">Create & Active</button>
+        <button class="btn btn-primary" type="button" style="margin-top: 24px; width: 100%;" onclick="createAlias()">Create & Active</button>
       </div>
     </section>
   </div>
@@ -167,7 +166,9 @@
     const SUPABASE_URL = "https://curfchstifdiiggltbnq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_dvNAAB6b3Ep7gnC7sd4stw_8RLMnggR";
     const SUPABASE_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/get-inbox`;
-    const supabase = globalThis.supabase ? globalThis.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const supabaseClient = globalThis.supabase
+      ? globalThis.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
     async function refreshInbox() {
       const emailEl = document.getElementById("emailInput");
@@ -240,14 +241,14 @@
     }
 
     async function handleSignIn() {
-      if (!supabase) return alert("Supabase not initialized.");
-      const { error } = await supabase.auth.signInWithOAuth({ provider: "google" });
+      if (!supabaseClient) return alert("Supabase not initialized.");
+      const { error } = await supabaseClient.auth.signInWithOAuth({ provider: "google" });
       if (error) alert(error.message);
     }
 
     async function handleSignOut() {
-      if (!supabase) return;
-      await supabase.auth.signOut();
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
       switchView("main");
       document.getElementById("navDashBtn").style.display = "none";
       document.getElementById("authBtn").textContent = "Sign In";
@@ -255,15 +256,15 @@
     }
 
     async function createAlias() {
-      if (!supabase) return;
-      const { data: { user } } = await supabase.auth.getUser();
+      if (!supabaseClient) return;
+      const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) return alert("Sign in required.");
       const alias = document.getElementById("aliasInput").value.trim();
       const domain = document.getElementById("domainSelect").value;
       if (!alias) return alert("Alias required.");
 
       const fullEmail = `${alias}@${domain}`;
-      const { error } = await supabase.from("aliases").insert([
+      const { error } = await supabaseClient.from("aliases").insert([
         { owner_id: user.id, email_address: fullEmail }
       ]);
       if (error) return alert(error.message);
@@ -273,11 +274,11 @@
     }
 
     async function loadDashboard() {
-      if (!supabase) return;
-      const { data: { user } } = await supabase.auth.getUser();
+      if (!supabaseClient) return;
+      const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) return;
 
-      const { data: aliases = [] } = await supabase.from("aliases").select("*").eq("owner_id", user.id);
+      const { data: aliases = [] } = await supabaseClient.from("aliases").select("*").eq("owner_id", user.id);
       const aliasList = document.getElementById("aliasList");
       aliasList.innerHTML = (aliases || []).map((a) => `
         <div class="alias-item">
@@ -292,7 +293,7 @@
         return;
       }
 
-      const { data: emails = [] } = await supabase.from("emails").select("*").in("recipient", aliasEmails);
+      const { data: emails = [] } = await supabaseClient.from("emails").select("*").in("recipient", aliasEmails);
       const emailList = document.getElementById("emailList");
       emailList.innerHTML = (emails || []).map((e) => `
         <div class="email-card">
@@ -309,8 +310,8 @@
       `).join("");
     }
 
-    if (supabase) {
-      supabase.auth.onAuthStateChange((_event, session) => {
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
         if (session) {
           document.getElementById("navDashBtn").style.display = "inline";
           document.getElementById("authBtn").textContent = "Dashboard";
@@ -325,5 +326,3 @@
   </script>
 </body>
 </html>
-
-```
