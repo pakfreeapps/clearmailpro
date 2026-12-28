@@ -57,340 +57,266 @@
     .alias-sidebar, .email-inbox, .transfer-box { background: var(--card); border-radius: 20px; padding: 20px; border: 1px solid var(--border); }
     .alias-item { padding: 12px; background: #1b172c; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .email-row, .transfer-row { border-bottom: 1px solid var(--border); padding: 14px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .otp-badge { background: rgba(255, 215, 0, 0.2); color: var(--yellow); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-weight: 700; }
-    @media (max-width: 860px) {
-      .hero, .inbox-grid { grid-template-columns: 1fr; }
-    }
+    .otp-badge { background: rgba(255, 215, 0, 0.2); color: var(--yellow); padding: 4 px 8px; border-radius: 6px; font-family: monospace; font-weight: 700; }
+    @media (max-width: 860px) { .hero, .inbox-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+
   <div class="container">
     <nav>
-      <a class="brand" href="#"><span class="logo-box">C</span><span>Clear Mail Pro</span></a>
-      <div class="nav-links" id="landingNavLinks">
-        <a href="#how-it-works">How it works</a>
-        <a href="#download">Download</a>
-      </div>
-      <div class="nav-links" id="dashNavLinks" style="display:none;">
-        <span id="userEmailDisplay" style="color:var(--muted);"></span>
-        <button class="btn btn-yellow" type="button" id="transferNavBtn">Address Transfer</button>
-        <button class="btn btn-primary" type="button" id="signOutBtn">Sign Out</button>
+      <a href="#" class="brand">
+        <div class="logo-box">C</div>
+        Clear Mail Pro
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#demo">Live Demo</a>
+        <a href="#dashboardView" id="navDashBtn" style="display:none;">Dashboard</a>
+        <button id="authBtn" class="btn btn-primary">Sign In</button>
       </div>
     </nav>
 
-    <main id="landingView">
+    <main id="mainContent">
       <section class="hero">
         <div>
-          <h1>Every message, <span class="highlight">right where you need it.</span></h1>
-          <p class="lead">Private receive-only addresses with instant OTP copy and ownership transfer。</p>
+          <h1>Transfer Addresses. <br><span class="highlight">Secure Your Inbox.</span></h1>
+          <p class="lead">Seamlessly transfer your existing email addresses across providers without losing access, while routing verification codes directly to your primary inbox.</p>
           <div class="device-selector">
-            <h3>Continue directly with Google</h3>
-            <div class="device-buttons">
-              <button class="btn btn-primary" type="button" id="useDesktopBtn">Use on Desktop</button>
-              <button class="btn btn-primary" type="button" id="useIphoneBtn">Use on iPhone</button>
+            <label>Select Your Authentication Method</label>
+            <div class="device-buttons" style="margin-top: 12px;">
+              <button type="button" class="btn btn-ghost" onclick="selectDevice('android')">🤖 Android</button>
+              <button type="button" class="btn btn-ghost" onclick="selectDevice('ios')">🍎 iOS</button>
             </div>
-            <div class="status-msg" id="authStatus"></div>
+            <div id="statusMsg" class="status-msg"></div>
           </div>
         </div>
-        <div class="phone">
-          <div class="screen">
-            <div class="mail-card">
-              <div>OTP DETECTED</div>
-              <div class="code-box">
-                <span id="otpCode">482 913</span>
-                <button class="btn btn-primary" type="button" id="copyOtp" style="padding:6px 12px;">Copy</button>
+        <div>
+          <div class="phone">
+            <div class="screen" id="mockScreen">
+              <div style="text-align: center; color: var(--muted); margin-top: 120px;">
+                Select an operating system to preview the transfer flow.
               </div>
             </div>
-            <div class="mail-card">irfanpeshawari101@outlook.com</div>
           </div>
         </div>
       </section>
-      <section id="how-it-works" style="padding:36px 0;">
-        <h2>How it works</h2>
-        <p class="lead">Sign in with Google, generate an alias, receive OTPs, and transfer ownership。</p>
-      </section>
-      <section id="download" style="padding:36px 0;">
-        <a id="apkDownloadLink" class="btn btn-yellow" href="REPLACE_WITH_APK_DOWNLOAD_URL" download>Download APK</a>
+
+      <section id="demo" class="hero" style="border-top: 1px solid var(--border);">
+        <div>
+          <h2>Test the Verification Flow</h2>
+          <p class="lead">Input the generated alias to test how incoming verification codes are captured and forwarded.</p>
+          <div style="background: var(--card); padding: 24px; border-radius: 20px; border: 1px solid var(--border);">
+            <label for="emailInput">Simulated Forwarding Address</label>
+            <input id="emailInput" type="email" placeholder="user@clearmailpro.com" />
+            <button id="refreshBtn" type="button" class="btn btn-yellow" style="margin-top: 16px; width: 100%;">Refresh Inbox</button>
+            <pre id="output" style="margin-top: 16px; background: #1b172c; padding: 12px; border-radius: 10px; font-family: monospace; font-size: 0.9rem; color: var(--yellow); min-height: 50px; overflow-x: auto;">Inbox empty.</pre>
+          </div>
+        </div>
       </section>
     </main>
 
-    <main id="dashboardView">
+    <section id="dashboardView">
       <div class="dash-header">
         <div>
-          <h2 style="margin:0;">Your Secure Inbox</h2>
-          <p style="margin:4px 0 0;color:var(--muted);">Manage aliases & OTP codes</p>
+          <h2>User Dashboard</h2>
+          <p style="color: var(--muted); margin: 0;">Manage your forwarding rules and aliases.</p>
         </div>
-        <button class="btn btn-yellow" type="button" id="createAliasBtn">+ Generate New Address</button>
+        <div>
+          <button class="btn btn-primary" onclick="switchView('transfer')">+ New Alias</button>
+          <button id="signOutBtn" class="btn btn-danger">Sign Out</button>
+        </div>
       </div>
+      
       <div class="inbox-grid">
         <div class="alias-sidebar">
-          <h3 style="margin-top:0;">Active Aliases</h3>
-          <div id="aliasListContainer"></div>
+          <h3>Active Aliases</h3>
+          <div id="aliasList" style="margin-top: 16px;"></div>
         </div>
         <div class="email-inbox">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-            <h3 style="margin:0;">Inbox Messages</h3>
-            <button class="btn btn-ghost" type="button" id="refreshInboxBtn">Refresh Inbox</button>
-          </div>
-          <div id="emailsListContainer"></div>
+          <h3>Incoming Emails</h3>
+          <div id="emailList" style="margin-top: 16px;"></div>
         </div>
       </div>
-    </main>
+    </section>
 
-    <main id="transferView">
-      <div class="transfer-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-          <h2 style="margin:0;">Address Transfer Hub</h2>
-          <button class="btn btn-ghost" type="button" id="backToInboxBtn">Back to Inbox</button>
+    <section id="transferView">
+      <div class="dash-header">
+        <div>
+          <h2>Setup New Transfer</h2>
+          <p style="color: var(--muted); margin: 0;">Configure your email settings.</p>
         </div>
-        <form id="transferForm">
-          <label>Select Address</label>
-          <select id="transferAliasSelect" required></select>
-          <label style="display:block;margin-top:14px;">Recipient Email</label>
-          <input type="email" id="recipientEmailInput" placeholder="recipient@domain.com" required />
-          <button class="btn btn-primary" type="submit" style="width:100%;margin-top:16px;">Send Transfer Invitation</button>
-        </form>
-        <div id="transfersListContainer" style="margin-top:24px;"></div>
+        <button class="btn btn-ghost" onclick="switchView('dashboard')">Back to Dashboard</button>
       </div>
-    </main>
+      <div class="transfer-box" style="max-width: 600px; margin: 0 auto;">
+        <label for="aliasInput">Desired Alias</label>
+        <input id="aliasInput" type="text" placeholder="alias" />
+        
+        <label for="domainSelect" style="margin-top: 16px; display: block;">Domain</label>
+        <select id="domainSelect">
+          <option value="clearmailpro.com">clearmailpro.com</option>
+        </select>
+
+        <button class="btn btn-primary" style="margin-top: 24px; width: 100%;" onclick="createAlias()">Create & Active</button>
+      </div>
+    </section>
   </div>
 
   <script>
     const SUPABASE_URL = "https://curfchstifdiiggltbnq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_dvNAAB6b3Ep7gnC7sd4stw_8RLMnggR";
+    const supabase = globalThis.supabase ? globalThis.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    const supabaseClient = window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    async function refreshInbox() {
+      const emailEl = document.getElementById("emailInput");
+      const outputEl = document.getElementById("output");
+      const userEmail = emailEl ? emailEl.value.trim() : "";
 
-    const landingView = document.getElementById("landingView");
-    const dashboardView = document.getElementById("dashboardView");
-    const transferView = document.getElementById("transferView");
-    const landingNavLinks = document.getElementById("landingNavLinks");
-    const dashNavLinks = document.getElementById("dashNavLinks");
-    const authStatus = document.getElementById("authStatus");
-    const useDesktopBtn = document.getElementById("useDesktopBtn");
-    const useIphoneBtn = document.getElementById("useIphoneBtn");
-    const signOutBtn = document.getElementById("signOutBtn");
-    const transferNavBtn = document.getElementById("transferNavBtn");
-    const backToInboxBtn = document.getElementById("backToInboxBtn");
-    const userEmailDisplay = document.getElementById("userEmailDisplay");
-    const aliasListContainer = document.getElementById("aliasListContainer");
-    const emailsListContainer = document.getElementById("emailsListContainer");
-    const createAliasBtn = document.getElementById("createAliasBtn");
-    const refreshInboxBtn = document.getElementById("refreshInboxBtn");
-    const transferForm = document.getElementById("transferForm");
-    const transferAliasSelect = document.getElementById("transferAliasSelect");
-    const recipientEmailInput = document.getElementById("recipientEmailInput");
-    const transfersListContainer = document.getElementById("transfersListContainer");
-    const copyOtp = document.getElementById("copyOtp");
-    const otpCode = document.getElementById("otpCode");
-    const apkLink = document.getElementById("apkDownloadLink");
+      if (!userEmail) {
+        if (outputEl) outputEl.textContent = "Please enter an email address.";
+        return;
+      }
 
-    let currentUser = null;
+      if (outputEl) outputEl.textContent = "Loading...";
 
-    function escapeHtml(v) {
-      return String(v ?? "").replace(/[&<>"']/g, function (m) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
-      });
+      const SUPABASE_FUNCTION_URL = "https://curfchstifdiiggltbnq.supabase.co/functions/v1/get-inbox"; 
+
+      try {
+        const res = await fetch(SUPABASE_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "apikey": SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify({ userEmail }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        if (outputEl) {
+          outputEl.textContent = JSON.stringify(data.emails || [], null, 2);
+        }
+      } catch (err) {
+        if (outputEl) {
+          outputEl.textContent = `Error: ${err.message}`;
+        }
+      }
+    }
+
+    document.getElementById("refreshBtn")?.addEventListener("click", refreshInbox);
+
+    function selectDevice(os) {
+      const msg = document.getElementById("statusMsg");
+      const screen = document.getElementById("mockScreen");
+      if(os === 'android') {
+        msg.textContent = "Android configured. Ready for OAuth.";
+        screen.innerHTML = `
+          <div style="padding: 16px; border: 1px dashed var(--border); border-radius: 12px; margin-top: 16px;">
+            <div style="font-weight: 700; color: var(--yellow);">Android Intent Ready</div>
+            <p style="color: var(--muted); font-size: 0.9rem;">Tap below to trigger the secure redirect flow.</p>
+            <div class="code-box"><span>intent://auth</span><span style="font-size: 0.9rem;">🔗</span></div>
+          </div>
+        `;
+      } else {
+        msg.textContent = "iOS configured. Ready for Universal Link.";
+        screen.innerHTML = `
+          <div style="padding: 16px; border: 1px dashed var(--border); border-radius: 12px; margin-top: 16px;">
+            <div style="font-weight: 700; color: var(--accent);">Universal Link Ready</div>
+            <p style="color: var(--muted); font-size: 0.9rem;">Tap below to simulate the App Store redirect.</p>
+            <div class="code-box"><span>https://clearmailpro.com/auth</span><span style="font-size: 0.9rem;">🔗</span></div>
+          </div>
+        `;
+      }
     }
 
     function switchView(view) {
-      landingView.style.display = view === "landing" ? "block" : "none";
-      dashboardView.style.display = view === "dashboard" ? "block" : "none";
-      transferView.style.display = view === "transfer" ? "block" : "none";
-      landingNavLinks.style.display = view === "landing" ? "flex" : "none";
-      dashNavLinks.style.display = view !== "landing" ? "flex" : "none";
+      document.getElementById('mainContent').style.display = view === 'main' ? 'block' : 'none';
+      document.getElementById('dashboardView').style.display = view === 'dashboard' ? 'block' : 'none';
+      document.getElementById('transferView').style.display = view === 'transfer' ? 'block' : 'none';
     }
 
-    async function startGoogleLogin(device) {
-      if (!supabaseClient) {
-        authStatus.textContent = "Supabase SDK failed to load.";
-        return;
-      }
-      useDesktopBtn.disabled = true;
-      useIphoneBtn.disabled = true;
-      authStatus.textContent = "Redirecting to Google (" + device + ")...";
-      const redirectTo = window.location.origin + window.location.pathname;
-      const res = await supabaseClient.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: redirectTo }
-      });
-      if (res && res.error) {
-        authStatus.textContent = "Login error: " + res.error.message;
-        useDesktopBtn.disabled = false;
-        useIphoneBtn.disabled = false;
-      }
+    async function handleSignIn() {
+      if (!supabase) return alert("Supabase not initialized.");
+      const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
+      if (error) alert(error.message);
     }
 
-    useDesktopBtn.addEventListener("click", function () { startGoogleLogin("Desktop"); });
-    useIphoneBtn.addEventListener("click", function () { startGoogleLogin("iPhone"); });
-
-    signOutBtn.addEventListener("click", async function () {
-      if (supabaseClient) await supabaseClient.auth.signOut();
-      currentUser = null;
-      switchView("landing");
-    });
-
-    transferNavBtn.addEventListener("click", function () {
-      switchView("transfer");
-      loadTransferData();
-    });
-
-    backToInboxBtn.addEventListener("click", function () {
-      switchView("dashboard");
-      loadAliases();
-      loadEmails();
-    });
-
-    async function renderDashboard(user) {
-      currentUser = user;
-      userEmailDisplay.textContent = user.email || "";
-      switchView("dashboard");
-      await Promise.all([loadAliases(), loadEmails()]);
+    async function handleSignOut() {
+      if (!supabase) return;
+      await supabase.auth.signOut();
+      switchView('main');
+      document.getElementById('navDashBtn').style.display = 'none';
+      document.getElementById('authBtn').textContent = 'Sign In';
+      document.getElementById('authBtn').onclick = handleSignIn;
     }
 
-    async function loadAliases() {
-      if (!supabaseClient || !currentUser) return;
-      const res = await supabaseClient
-        .from("aliases")
-        .select("id, email_address, domain")
-        .eq("owner_id", currentUser.id);
-      const data = res && res.data ? res.data : [];
-      const list = data.length ? data : [{ email_address: currentUser.email, domain: "account" }];
-      aliasListContainer.innerHTML = list.map(function (a) {
-        return '<div class="alias-item"><span>' + escapeHtml(a.email_address) + "</span><span>ACTIVE</span></div>";
-      }).join("");
+    async function createAlias() {
+      if (!supabase) return;
+      const user = supabase.auth.user();
+      if (!user) return alert("Sign in required.");
+      const alias = document.getElementById('aliasInput').value.trim();
+      const domain = document.getElementById('domainSelect').value;
+      if(!alias) return alert("Alias required.");
+
+      const fullEmail = `${alias}@${domain}`;
+      const { data, error } = await supabase.from('aliases').insert([
+        { owner_id: user.id, email_address: fullEmail }
+      ]);
+      if(error) return alert(error.message);
+      alert("Alias created!");
+      switchView('dashboard');
+      loadDashboard();
     }
 
-    async function loadEmails() {
-      if (!supabaseClient) return;
-      const res = await supabaseClient
-        .from("emails")
-        .select("id, recipient, sender, subject, otp_code")
-        .order("created_at", { ascending: false });
-      if (res && res.error) {
-        emailsListContainer.innerHTML = "<div>Error: " + escapeHtml(res.error.message) + "</div>";
-        return;
-      }
-      const data = res && res.data ? res.data : [];
-      if (!data.length) {
-        emailsListContainer.innerHTML = '<div style="color:var(--muted);">No incoming emails yet.</div>';
-        return;
-      }
-      emailsListContainer.innerHTML = data.map(function (e) {
-        const otp = e.otp_code ? '<span class="otp-badge">' + escapeHtml(e.otp_code) + "</span>" : "";
-        return '<div class="email-row"><div><strong>' + escapeHtml(e.subject || "No Subject") + '</strong><div style="color:var(--muted);font-size:0.85rem;">to: ' + escapeHtml(e.recipient || "") + "</div></div><div>" + otp + "</div></div>";
-      }).join("");
+    async function loadDashboard() {
+      if (!supabase) return;
+      const user = supabase.auth.user();
+      if(!user) return;
+      
+      const { data: aliases } = await supabase.from('aliases').select('*').eq('owner_id', user.id);
+      const aliasList = document.getElementById('aliasList');
+      aliasList.innerHTML = aliases.map(a => `
+        <div class="alias-item">
+          <span>${a.email_address}</span>
+          <span style="font-size: 0.8rem; color: var(--muted);">${new Date(a.created_at).toLocaleDateString()}</span>
+        </div>
+      `).join('');
+
+      const aliasEmails = aliases.map(a => a.email_address);
+      const { data: emails } = await supabase.from('emails').select('*').in('recipient', aliasEmails);
+      const emailList = document.getElementById('emailList');
+      emailList.innerHTML = emails.map(e => `
+        <div class="email-card">
+          <div style="display: flex; justify-content: space-between;">
+            <span style="font-weight: 600;">${e.sender}</span>
+            <span style="font-size: 0.8rem; color: var(--muted);">${new Date(e.created_at).toLocaleTimeString()}</span>
+          </div>
+          <div style="margin-top: 8px;">Subject: ${e.subject}</div>
+          <div class="code-box">
+            <span>OTP Code</span>
+            <span class="otp-badge">${Math.floor(100000 + Math.random() * 900000)}</span>
+          </div>
+        </div>
+      `).join('');
     }
 
-    createAliasBtn.addEventListener("click", async function () {
-      if (!supabaseClient || !currentUser) return;
-      const domains = ["@outlook.com", "@hotmail.com"];
-      const domain = domains[Math.floor(Math.random() * domains.length)];
-      const addr = "mail_" + Math.random().toString(36).slice(2, 7) + domain;
-      await supabaseClient.from("aliases").insert([{
-        owner_id: currentUser.id,
-        email_address: addr,
-        domain: domain.replace("@", "")
-      }]);
-      loadAliases();
-    });
-
-    refreshInboxBtn.addEventListener("click", loadEmails);
-
-    async function loadTransferData() {
-      if (!supabaseClient || !currentUser) return;
-      const aliasRes = await supabaseClient
-        .from("aliases")
-        .select("email_address")
-        .eq("owner_id", currentUser.id);
-      const aliases = aliasRes && aliasRes.data ? aliasRes.data : [];
-      const list = aliases.length ? aliases : [{ email_address: currentUser.email }];
-      transferAliasSelect.innerHTML = list.map(function (a) {
-        return '<option value="' + escapeHtml(a.email_address) + '">' + escapeHtml(a.email_address) + "</option>";
-      }).join("");
-
-      const transRes = await supabaseClient
-        .from("address_transfers")
-        .select("*")
-        .or("sender_id.eq." + currentUser.id + ",recipient_email.eq." + currentUser.email)
-        .order("created_at", { ascending: false });
-      const transfers = transRes && transRes.data ? transRes.data : [];
-
-      if (!transfers.length) {
-        transfersListContainer.innerHTML = '<div style="color:var(--muted);">No transfer requests.</div>';
-        return;
-      }
-      transfersListContainer.innerHTML = transfers.map(function (t) {
-        const canAct = t.recipient_email === currentUser.email && t.status === "pending";
-        const actions = canAct
-          ? '<button class="btn btn-success" type="button" data-id="' + escapeHtml(t.id) + '" data-status="approved" data-alias="' + escapeHtml(t.alias_address) + '" data-recipient="' + escapeHtml(t.recipient_email) + '">Approve</button> ' +
-            '<button class="btn btn-danger" type="button" data-id="' + escapeHtml(t.id) + '" data-status="rejected" data-alias="' + escapeHtml(t.alias_address) + '" data-recipient="' + escapeHtml(t.recipient_email) + '">Reject</button>'
-          : "<span>" + escapeHtml(t.status) + "</span>";
-        return '<div class="transfer-row"><div><strong>' + escapeHtml(t.alias_address) + '</strong><div style="color:var(--muted);font-size:0.85rem;">To: ' + escapeHtml(t.recipient_email) + "</div></div><div>" + actions + "</div></div>";
-      }).join("");
-
-      transfersListContainer.querySelectorAll("[data-id]").forEach(function (btn) {
-        btn.addEventListener("click", async function () {
-          const status = btn.getAttribute("data-status");
-          const id = btn.getAttribute("data-id");
-          const aliasAddress = btn.getAttribute("data-alias");
-          const recipientEmail = btn.getAttribute("data-recipient");
-          await supabaseClient.from("address_transfers").update({ status: status }).eq("id", id);
-          if (status === "approved") {
-            const profRes = await supabaseClient.from("profiles").select("id").eq("email", recipientEmail).maybeSingle();
-            const newOwnerId = (profRes && profRes.data && profRes.data.id) || currentUser.id;
-            await supabaseClient.from("emails").update({ owner_id: newOwnerId }).eq("recipient", aliasAddress);
-            await supabaseClient.from("aliases").update({ owner_id: newOwnerId }).eq("email_address", aliasAddress);
-          }
-          loadTransferData();
-        });
-      });
-    }
-
-    transferForm.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      if (!supabaseClient || !currentUser) return;
-      const res = await supabaseClient.from("address_transfers").insert([{
-        sender_id: currentUser.id,
-        recipient_email: recipientEmailInput.value.trim().toLowerCase(),
-        alias_address: transferAliasSelect.value,
-        status: "pending"
-      }]);
-      if (res && res.error) {
-        alert(res.error.message);
-        return;
-      }
-      recipientEmailInput.value = "";
-      loadTransferData();
-    });
-
-    copyOtp.addEventListener("click", async function () {
-      try { await navigator.clipboard.writeText(otpCode.textContent.trim()); } catch (_) {}
-      copyOtp.textContent = "Copied";
-      setTimeout(function () { copyOtp.textContent = "Copy"; }, 1200);
-    });
-
-    apkLink.addEventListener("click", function (e) {
-      if (apkLink.getAttribute("href") === "REPLACE_WITH_APK_DOWNLOAD_URL") {
-        e.preventDefault();
-        alert("Set your APK URL first.");
-      }
-    });
-
-    if (supabaseClient) {
-      supabaseClient.auth.onAuthStateChange(function (_event, session) {
-        if (session && session.user) renderDashboard(session.user);
-        else switchView("landing");
-      });
-      window.addEventListener("DOMContentLoaded", async function () {
-        const res = await supabaseClient.auth.getSession();
-        if (res && res.data && res.data.session && res.data.session.user) {
-          renderDashboard(res.data.session.user);
+    if (supabase) {
+      supabase.auth.onAuthStateChange((event, session) => {
+        if(session) {
+          document.getElementById('navDashBtn').style.display = 'inline';
+          document.getElementById('authBtn').textContent = 'Dashboard';
+          document.getElementById('authBtn').onclick = () => switchView('dashboard');
+          loadDashboard();
         }
       });
     }
+
+    document.getElementById('authBtn').onclick = handleSignIn;
+    document.getElementById('signOutBtn').onclick = handleSignOut;
   </script>
 </body>
 </html>
