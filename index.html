@@ -351,7 +351,7 @@
       Clear Mail Pro
     </div>
     <nav>
-      <a href="#profile-section">Profile</a>
+      <a href="#profile-section" id="profile-nav" class="hidden">Profile</a>
       <a href="#order-section">Buy Outlook Mails</a>
       <a href="#inboxes-section">Inboxes</a>
       <a href="#transfer-section">Address Transfer</a>
@@ -375,9 +375,9 @@
         <h1>Every message, <br><span style="color: var(--yellow);">right where</span> you need it.</h1>
         <p>Private, receive-only @clearmailpro.com addresses with an automated inbox that highlights authentication codes and messages instantly.</p>
         <div class="device-buttons">
-          <a href="#order-section" class="btn" onclick="openDeviceFlow('Browser')">Continue on Browser</a>
-          <a href="#order-section" class="btn btn-secondary" onclick="openDeviceFlow('Desktop')">Continue on Desktop</a>
-          <a href="#order-section" class="btn btn-secondary" onclick="openDeviceFlow('iPhone')">Continue on iPhone</a>
+          <button type="button" class="btn" onclick="openDeviceFlow('Desktop')">Continue on Desktop</button>
+          <button type="button" class="btn btn-secondary" onclick="openDeviceFlow('iPhone')">Continue on iPhone</button>
+          <a href="#order-section" class="btn btn-secondary" id="download-android-btn" onclick="openDeviceFlow('Android')">Download Android App</a>
         </div>
       </div>
 
@@ -404,7 +404,7 @@
       </div>
     </section>
 
-    <section class="card" id="profile-section">
+    <section class="card hidden" id="profile-section">
       <div class="card-head">
         <h2>User Profile</h2>
         <span class="pill">Domain: clearmailpro.com</span>
@@ -675,7 +675,9 @@
       if (!state.userEmail) {
         signInWithGmail();
       }
-      setBanner(`Continuing on ${platform} for ${state.userEmail || "guest"}.`);
+      if (state.userEmail) {
+        setBanner(`Continuing on ${platform} for ${state.userEmail}.`);
+      }
     }
 
     function handleAvatarUpload(event) {
@@ -920,6 +922,9 @@
     }
 
     function renderProfile() {
+      const isSignedIn = Boolean(state.userEmail);
+      const profileSection = document.getElementById("profile-section");
+      const profileNav = document.getElementById("profile-nav");
       const avatarContainer = document.getElementById("avatar-container");
       const emailDisplay = document.getElementById("profile-email-display");
       const authStatus = document.getElementById("auth-status");
@@ -927,7 +932,10 @@
       document.getElementById("your-mail-count").textContent = String(state.mails.length);
       document.getElementById("lang-select").value = state.language;
 
-      if (state.userEmail) {
+      profileSection.classList.toggle("hidden", !isSignedIn);
+      profileNav.classList.toggle("hidden", !isSignedIn);
+
+      if (isSignedIn) {
         authStatus.textContent = state.userEmail;
         emailDisplay.textContent = state.userEmail;
         signOutBtn.classList.remove("hidden");
