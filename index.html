@@ -78,6 +78,7 @@
       color: #fff;
       background: var(--primary);
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-secondary { background: var(--surface-2); border-color: var(--border); color: var(--text); }
     .btn-danger { background: var(--danger); }
     .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
@@ -196,6 +197,15 @@
       font-size: 0.86rem;
     }
 
+    .banner {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+    }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -226,8 +236,9 @@
         <button class="btn" id="buy-btn" onclick="placeOrder()">Pay with NOWPayments</button>
       </div>
       <p class="muted">
-        Payment method: NOWPayments (100 PKR / Mail, min 5 mails, unlimited max). Backend flow: verify IPN webhook -> call NabCode API on server -> deliver mails directly to buyer profile -> send notification to admin.
+        Payment method: NOWPayments (100 PKR / Mail, min 5 mails, unlimited max). Flow: create/verify payment -> fulfill via Supabase Edge Function (NabCode) -> deliver mails to buyer profile -> notify admin.
       </p>
+      <div class="banner hidden" id="order-status-banner"></div>
     </section>
 
     <!-- Buyer Profile Mails + Address Transfer -->
@@ -265,10 +276,7 @@
         <div><strong>Buyers Today:</strong> <span id="today-buyers">0</span></div>
         <div><strong>Mails Sold Today:</strong> <span id="today-sales">0</span></div>
       </div>
-      <h3>Order Notifications</h3>
-      <div class="scroll-list" id="admin-notifications" style="max-height: 240px;">
-        <p class="muted">No notifications yet.</p>
-      </div>
+      <div class="scroll-list" id="admin-notifications" style="max-height: 220px;"></div>
     </section>
   </main>
 
@@ -277,15 +285,52 @@
     const PRICE_PER_MAIL_PKR = 100;
     const MIN_ORDER_QTY = 5;
 
-    const state = {
+    const SUPABASE_FUNCTION_URL = "https://curfchstifdiiggltbnq.supabase.co/functions/v1/NABCODE-";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_dvNAAB6b3Ep7gnC7sd4stw_8RLMnggR";
+
+    // Optional: if you have a separate edge function for NOWPayments invoice creation, set it here.
+    // Leave empty ("") to fulfill directly via NABCODE- during testing.
+    const NOWPAYMENTS_FUNCTION_URL = "";
+
+    const STORAGE_KEY = "clear_mail_pro_state_v1";
+
+    const defaultState = {
       userEmail: "irfandesiboyyt@gmail.com",
       mails: [],
       transfers: [],
       notifications: [],
       todayDateKey: getDateKey(),
-      todayBuyers: new Set(),
+      todayBuyers: [],
       todaySales: 0
     };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          mails: Array.isArray(parsed.mails) ? parsed.mails : [],
+          transfers: Array.isArray(parsed.transfers) ? parsed.transfers : [],
+          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+          todayBuyers: Array.isArray(parsed.todayBuyers) ? parsed.todayBuyers : []
+        };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    const state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // ignore storage quota errors
+      }
+    }
 
     function getDateKey() {
       return new Date().toISOString().slice(0, 10);
@@ -295,13 +340,21 @@
       const currentKey = getDateKey();
       if (state.todayDateKey !== currentKey) {
         state.todayDateKey = currentKey;
-        state.todayBuyers = new Set();
+        state.todayBuyers = [];
         state.todaySales = 0;
+        saveState();
       }
     }
 
     function isGmail(email) {
       return /^[^\s@]+@gmail\.com$/i.test((email || "").trim());
+    }
+
+    function setBanner(message, isError = false) {
+      const banner = document.getElementById("order-status-banner");
+      banner.classList.remove("hidden");
+      banner.style.borderColor = isError ? "var(--danger)" : "var(--primary)";
+      banner.textContent = message;
     }
 
     function updateOrderTotal() {
@@ -319,24 +372,76 @@
         return;
       }
       state.userEmail = clean;
+      saveState();
       render();
     }
 
     function signOutUser() {
       state.userEmail = "";
+      saveState();
       render();
     }
 
-    async function fulfillOrderViaBackend(buyerEmail, qty) {
-      await new Promise(resolve => setTimeout(resolve, 600));
-      const allocated = [];
-      for (let i = 0; i < qty; i++) {
-        allocated.push({
-          id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}`,
-          address: `mail_${Math.floor(100000 + Math.random() * 900000)}@outlook.com`
-        });
+    async function createNowPaymentsInvoice(buyerEmail, qty, totalPkr) {
+      if (!NOWPAYMENTS_FUNCTION_URL) return null;
+      const res = await fetch(NOWPAYMENTS_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          "apikey": SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({
+          buyerEmail,
+          quantity: qty,
+          priceAmount: totalPkr,
+          priceCurrency: "pkr"
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to create NOWPayments invoice");
       }
-      return { ok: true, allocated };
+      return data;
+    }
+
+    async function fulfillOrderViaBackend(buyerEmail, qty) {
+      const response = await fetch(SUPABASE_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          "apikey": SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({
+          quantity: qty,
+          buyerEmail: buyerEmail,
+          productType: "outlook"
+        })
+      });
+
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = { error: rawText || "Invalid JSON from Edge Function" };
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || `Edge Function error (${response.status})`);
+      }
+
+      const rawAccounts = data.allocatedAccounts ?? data.allocatedMails ?? data.accounts ?? [];
+      const normalized = Array.isArray(rawAccounts)
+        ? rawAccounts.map((item) =>
+            typeof item === "string"
+              ? { address: item }
+              : { address: item.address || item.email || JSON.stringify(item) }
+          )
+        : [];
+
+      return { ok: true, allocated: normalized };
     }
 
     async function placeOrder() {
@@ -352,29 +457,43 @@
         return;
       }
 
+      const totalPkr = qty * PRICE_PER_MAIL_PKR;
       const btn = document.getElementById("buy-btn");
       btn.disabled = true;
       btn.textContent = "Processing...";
+      setBanner(`Starting NOWPayments order for ${qty} mails (${totalPkr} PKR)...`);
 
       try {
+        const invoice = await createNowPaymentsInvoice(state.userEmail, qty, totalPkr);
+        if (invoice && invoice.invoice_url) {
+          setBanner(`NOWPayments invoice created. Complete payment here: ${invoice.invoice_url}`);
+          window.open(invoice.invoice_url, "_blank", "noopener,noreferrer");
+        }
+
         const result = await fulfillOrderViaBackend(state.userEmail, qty);
         if (!result.ok) throw new Error("Fulfillment failed");
 
         state.mails.unshift(...result.allocated);
-        state.todayBuyers.add(state.userEmail);
+        if (!state.todayBuyers.includes(state.userEmail)) {
+          state.todayBuyers.push(state.userEmail);
+        }
         state.todaySales += qty;
 
         const now = new Date();
         state.notifications.unshift({
           id: Date.now(),
-          message: `${state.userEmail} purchased ${qty} mails (${qty * PRICE_PER_MAIL_PKR} PKR via NOWPayments)`,
+          message: `${state.userEmail} purchased ${qty} mails (${totalPkr} PKR via NOWPayments)`,
           date: now.toLocaleDateString(),
           time: now.toLocaleTimeString()
         });
 
+        saveState();
         render();
+        setBanner(`Order fulfilled! Allocated ${result.allocated.length} mail(s).`);
       } catch (err) {
-        alert(err.message || "Could not complete order.");
+        const msg = err instanceof Error ? err.message : "Could not complete order.";
+        setBanner(`Error: ${msg}`, true);
+        alert(msg);
       } finally {
         btn.disabled = false;
         btn.textContent = "Pay with NOWPayments";
@@ -391,6 +510,7 @@
       state.transfers.unshift({ id: Date.now(), from, to, status: "pending" });
       document.getElementById("sender-email").value = "";
       document.getElementById("recipient-email").value = "";
+      saveState();
       renderTransfers();
     }
 
@@ -398,13 +518,15 @@
       const t = state.transfers.find(item => item.id === id);
       if (!t) return;
       t.status = "accepted";
-      state.mails = state.mails.filter(m => m.address.toLowerCase() !== t.from.toLowerCase());
+      state.mails = state.mails.filter(m => (m.address || "").toLowerCase() !== t.from.toLowerCase());
+      saveState();
       renderMails();
       renderTransfers();
     }
 
     function cancelTransfer(id) {
       state.transfers = state.transfers.filter(item => item.id !== id);
+      saveState();
       renderTransfers();
     }
 
@@ -452,7 +574,7 @@
       if (!isAdmin) return;
 
       document.getElementById("today-date").textContent = state.todayDateKey;
-      document.getElementById("today-buyers").textContent = String(state.todayBuyers.size);
+      document.getElementById("today-buyers").textContent = String(state.todayBuyers.length);
       document.getElementById("today-sales").textContent = String(state.todaySales);
 
       const notifList = document.getElementById("admin-notifications");
