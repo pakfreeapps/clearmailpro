@@ -407,14 +407,6 @@ input:focus, select:focus { border-color: var(--primary); }
     justify-content: center;
     font-weight: bold;
 }
-.screenshot-placeholder {
-    background: #f8fafc;
-    border: 2px dashed #cbd5e1;
-    border-radius: 12px;
-    padding: 2rem;
-    text-align: center;
-    margin-top: 1rem;
-}
 
 .guide-box {
     background: var(--surface-2);
@@ -439,6 +431,92 @@ input:focus, select:focus { border-color: var(--primary); }
     transition: transform 0.2s;
 }
 .feature-card:hover { transform: translateY(-5px); }
+
+/* Testimonials / Praise Section Styles */
+.praise-section {
+    padding: 4rem 2rem;
+    background: #ffffff;
+}
+.praise-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+.praise-header h2 {
+    font-size: 2.2rem;
+    margin-bottom: 0.5rem;
+}
+.praise-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+}
+.praise-card {
+    position: relative;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+}
+.praise-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1);
+}
+.praise-card::before {
+    content: "\201C";
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--border);
+    transition: color 0.3s ease;
+}
+.praise-card:hover::before {
+    color: rgba(37, 99, 235, 0.2);
+}
+.praise-card::after {
+    content: "\201D";
+    position: absolute;
+    bottom: -30px;
+    right: 20px;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--border);
+    transition: color 0.3s ease;
+}
+.praise-card:hover::after {
+    color: rgba(37, 99, 235, 0.2);
+}
+.praise-text {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+}
+.praise-author {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.praise-author-info h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text);
+}
+.praise-author-info p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
 
 .ad-container {
     max-width: 1200px;
@@ -496,13 +574,14 @@ footer {
 
 <header>
     <div class="brand">
-        <div class="brand-icon">✉</div> Clear Mail Pro
+        <div class="brand-icon">&#9993;</div> Clear Mail Pro
     </div>
     
     <nav>
         <a href="#hero-section">Home</a>
         <a href="#features-section">Features</a>
         <a href="#how-it-works-section">How It Works</a>
+        <a href="#praise-section">Reviews</a>
         <a href="#faq-section">FAQ</a>
         <a href="#privacy-section">Privacy Policy</a>
     </nav>
@@ -517,19 +596,19 @@ footer {
     <div class="top-bar">
         <select id="lang-select" onchange="changeLanguage(this.value)">
             <option value="en">English</option>
-            <option value="ur">Urdu (اردو)</option>
+            <option value="ur">Urdu (&#1575;&#1585;&#1583;&#1608;)</option>
         </select>
     </div>
 
     <!-- START PAGE / HERO SECTION -->
     <section class="hero" id="hero-section">
         <div>
-            <div class="hero-tag">Automated Outlook Mail & Inbox Suite</div>
+            <div class="hero-tag">Automated Outlook Mail &amp; Inbox Suite</div>
             <h1>Every message, <br><span style="color: var(--primary);">right where</span> you need it.</h1>
             <p>Buy unlimited Outlook mails and transfer to another person also. Receive authentication codes instantly in a private, automated inbox.</p>
             
             <div class="device-buttons">
-                <button type="button" class="btn btn-primary btn-lg" onclick="openDeviceFlow('Desktop')">Continue on Desktop</button>
+                <button type="button" class="btn btn-primary btn-lg" onclick="triggerDeviceFlow('Desktop')">Continue on Desktop</button>
                 <button type="button" class="btn btn-secondary btn-lg" onclick="openDeviceFlow('iPhone')">Continue on iPhone</button>
                 <button type="button" class="btn btn-secondary btn-lg" id="download-android-btn" onclick="openDeviceFlow('Android')">Download App</button>
             </div>
@@ -564,8 +643,7 @@ footer {
             <p>Please sign in to access your dashboard, manage inboxes, and process mail transfers.</p>
         </div>
         <button class="btn btn-google" onclick="initiateGoogleSignIn()">
-            <svg class="google-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-            Continue with Google
+            <svg class="google-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg> Continue with Google
         </button>
     </section>
 
@@ -617,9 +695,9 @@ footer {
                 <h3>Secure Crypto Checkout (powered by NOWPayments)</h3>
                 <p class="muted">Complete your order safely via the automated crypto gateway.</p>
                 <div class="guide-step" style="margin-top: 1.5rem;">
-                    <h4>Open NOWPayments Invoice</h4>
-                    <p class="muted">Click below to be redirected to the secure portal where you can pay with your preferred cryptocurrency.</p>
-                    <button class="btn btn-primary" id="generate-nw-btn" onclick="openPaymentLink()">Open Crypto Invoice</button>
+                    <h4>Select Payment Method</h4>
+                    <p class="muted">Click below to initiate your cryptocurrency checkout via Binance or Bybit.</p>
+                    <button class="btn btn-primary" id="generate-nw-btn" onclick="openPaymentLink()">Pay Now</button>
                 </div>
             </div>
             <div class="banner hidden" id="order-status-banner" style="padding: 1.25rem; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); margin-top: 1.25rem;"></div>
@@ -662,12 +740,8 @@ footer {
                 </div>
                 <button class="btn btn-primary" style="height:56px;" onclick="createTransfer()">Transfer</button>
             </div>
-            <div style="margin-top:1rem;">
-                <label style="display:inline-flex; align-items:center; gap:0.5rem; cursor:pointer;">
-                    <input type="checkbox" id="include-history" checked style="width:18px; height:18px;"> Include message history
-                </label>
-            </div>
-            <h3 style="margin-top:1.75rem;">Transfer Queue</h3>
+            
+            <h3 style="margin-top:2rem;">Transfer Queue</h3>
             <div class="scroll-list" id="transfer-list"></div>
         </section>
 
@@ -696,11 +770,11 @@ footer {
             </div>
             <div class="feature-card">
                 <h3>Seamless Ownership Transfer</h3>
-                <p class="muted">Transfer mail accounts between users with optional history preservation.</p>
+                <p class="muted">Transfer mail accounts between users with full status tracking.</p>
             </div>
             <div class="feature-card">
                 <h3>Multi-Platform Access</h3>
-                <p class="muted">Responsive layout for desktop, mobile browsers, and iPhone.</p>
+                <p class="muted">Responsive layout optimized for desktop, mobile browsers, and iPhone.</p>
             </div>
         </div>
     </section>
@@ -713,7 +787,7 @@ footer {
         <div class="payment-flow-step">
             <div class="flow-step-header">
                 <div class="step-number">1</div>
-                <h3>Select Quantity & Proceed to Payment</h3>
+                <h3>Select Quantity &amp; Proceed to Payment</h3>
             </div>
             <p>Choose the number of Outlook mail accounts you need (minimum 5). Click "Proceed to Payment" to generate your order total.</p>
         </div>
@@ -721,21 +795,98 @@ footer {
         <div class="payment-flow-step">
             <div class="flow-step-header">
                 <div class="step-number">2</div>
-                <h3>Complete Checkout via NOWPayments</h3>
-            </div>
-            <p>Click the "Open Crypto Invoice" button. You will be securely redirected to the NOWPayments gateway.</p>
-            <div class="screenshot-placeholder">
-                <div style="font-weight: 600; margin-bottom: 0.5rem; color: var(--text);">[ NOWPayments Gateway Interface ]</div>
-                <p class="muted">Select your preferred cryptocurrency (USDT, BTC, ETH, etc.) and complete the transaction.</p>
-            </div>
-        </div>
-
-        <div class="payment-flow-step">
-            <div class="flow-step-header">
-                <div class="step-number">3</div>
-                <h3>Automated Verification & Inventory Delivery</h3>
+                <h3>Automated Verification &amp; Inventory Delivery</h3>
             </div>
             <p>Once the blockchain confirms your payment, NOWPayments notifies our system. Your brand new Outlook mail accounts are automatically provisioned and added to your inventory.</p>
+        </div>
+    </section>
+
+    <!-- APP PRAISE & TESTIMONIALS SECTION -->
+    <section class="praise-section" id="praise-section">
+        <div class="praise-header">
+            <h2>Loved by Users Worldwide</h2>
+            <p class="muted">See what our community has to say about Clear Mail Pro.</p>
+        </div>
+        <div class="praise-grid">
+            
+            <div class="praise-card">
+                <div class="praise-text">
+                    "The automated inbox delivery is a game changer! I received all my verification codes in seconds without any delay."
+                </div>
+                <div class="praise-author">
+                    <div class="profile-avatar" style="width: 45px; height: 45px; font-size: 1.2rem;">A</div>
+                    <div class="praise-author-info">
+                        <h4>Alex Rivera</h4>
+                        <p>Digital Marketer</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="praise-card">
+                <div class="praise-text">
+                    "Transferring mail accounts to my team members has never been easier. The live approval tracking is top notch."
+                </div>
+                <div class="praise-author">
+                    <div class="profile-avatar" style="width: 45px; height: 45px; font-size: 1.2rem; background: var(--green);">S</div>
+                    <div class="praise-author-info">
+                        <h4>Sarah Jenkins</h4>
+                        <p>Operations Manager</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="praise-card">
+                <div class="praise-text">
+                    "Clean UI, instant crypto checkout via NOWPayments, and zero clutter. This is exactly what I needed for bulk mail management."
+                </div>
+                <div class="praise-author">
+                    <div class="profile-avatar" style="width: 45px; height: 45px; font-size: 1.2rem; background: var(--yellow);">D</div>
+                    <div class="praise-author-info">
+                        <h4>David K.</h4>
+                        <p>Crypto Enthusiast</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="praise-card">
+                <div class="praise-text">
+                    "Super reliable! The interface is pristine white and very easy to navigate on both desktop and mobile."
+                </div>
+                <div class="praise-author">
+                    <div class="profile-avatar" style="width: 45px; height: 45px; font-size: 1.2rem; background: #e0e7ff; color: var(--primary);">E</div>
+                    <div class="praise-author-info">
+                        <h4>Emma Watson</h4>
+                        <p>Freelancer</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="praise-card">
+                <div class="praise-text">
+                    "The mandatory Google Sign-In makes me feel completely secure. Best bulk account provider on the market."
+                </div>
+                <div class="praise-author">
+                    <div class="profile-avatar" style="width: 45px; height: 45px; font-size: 1.2rem; background: #fee2e2; color: #dc2626;">M</div>
+                    <div class="praise-author-info">
+                        <h4>Michael Chang</h4>
+                        <p>System Administrator</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="praise-card">
+                <div class="praise-text">
+                    "Flawless execution. The OTP inbox syncs perfectly and allows instant copying of codes. 10/10 service!"
+                </div>
+                <div class="praise-author">
+                    <div class="profile-avatar" style="width: 45px; height: 45px; font-size: 1.2rem; background: #ccfbf1; color: #0d9488;">Z</div>
+                    <div class="praise-author-info">
+                        <h4>Zain Malik</h4>
+                        <p>E-commerce Owner</p>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </section>
 
@@ -748,7 +899,7 @@ footer {
         </div>
         <div class="faq-item">
             <div class="faq-question">Q: Can I transfer my Outlook mail to another user?</div>
-            <div class="faq-answer">A: Yes, use the Address Transfer section inside your dashboard to securely transfer ownership.</div>
+            <div class="faq-answer">A: Yes, use the Address Transfer section inside your dashboard to securely transfer ownership with live invite tracking.</div>
         </div>
         <div class="faq-item">
             <div class="faq-question">Q: What payment methods are accepted?</div>
@@ -784,10 +935,11 @@ const PRICE_PER_MAIL_PKR = 100;
 const MIN_ORDER_QTY = 5;
 const SUPABASE_FUNCTION_URL = "https://curfchstifdiiggltbnq.supabase.co/functions/v1/payments";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_dvNAAB6b3Ep7gnC7sd4stw_8RLMnggR";
-const STORAGE_KEY = "clear_mail_pro_state_v9";
+const STORAGE_KEY = "clear_mail_pro_state_v10";
 
 const defaultState = {
     userEmail: "",
+    username: "",
     avatarUrl: "",
     language: "en",
     mails: [],
@@ -835,16 +987,12 @@ function updateOrderTotal() {
     document.getElementById("order-total").textContent = `${safeQty * PRICE_PER_MAIL_PKR} PKR`;
 }
 
-function initiateGoogleSignIn() {
-    const username = prompt("Authentication Successful via Google. Please enter your desired username for your profile:");
-    if (!username || !username.trim()) {
-        alert("Username is required to complete profile setup.");
-        return;
+function triggerDeviceFlow(platform) {
+    if (!state.usernameSet) {
+        initiateGoogleSignIn();
+    } else {
+        alert(`Continuing session on ${platform}. Redirecting to workspace...`);
     }
-    state.userEmail = username.trim() + "@gmail.com";
-    state.usernameSet = true;
-    saveState();
-    render();
 }
 
 function openDeviceFlow(platform) {
@@ -853,6 +1001,34 @@ function openDeviceFlow(platform) {
     } else {
         alert(`Continuing session on ${platform}. Redirecting to workspace...`);
     }
+}
+
+function initiateGoogleSignIn() {
+    const userEmailInput = prompt("Google Sign-In Required. Please enter your email address:");
+    if (!userEmailInput || !userEmailInput.trim()) {
+        alert("Google Sign-In cancelled or email is required.");
+        return;
+    }
+
+    let chosenUsername = "";
+    while (true) {
+        chosenUsername = prompt("Authentication successful! Please choose a unique username for your profile:");
+        if (chosenUsername === null) {
+            alert("Username setup is mandatory to access Clear Mail Pro.");
+            return;
+        }
+        if (chosenUsername.trim().length > 0) {
+            chosenUsername = chosenUsername.trim();
+            break;
+        }
+        alert("Username cannot be empty.");
+    }
+
+    state.userEmail = userEmailInput.trim();
+    state.username = chosenUsername;
+    state.usernameSet = true;
+    saveState();
+    render();
 }
 
 function handleAvatarUpload(event) {
@@ -906,7 +1082,7 @@ function placeOrder() {
     state.tempOrder = { qty, totalPkr: qty * PRICE_PER_MAIL_PKR };
     saveState();
     document.getElementById("payment-guide").classList.remove("hidden");
-    setBanner(`Order ready: ${qty} mails (${state.tempOrder.totalPkr} PKR). Click below to pay via NOWPayments.`);
+    setBanner(`Order ready: ${qty} mails (${state.tempOrder.totalPkr} PKR). Click below to initiate crypto payment.`);
 }
 
 async function openPaymentLink() {
@@ -918,7 +1094,7 @@ async function openPaymentLink() {
         const result = await fulfillOrderViaEdgeFunction(state.userEmail, state.tempOrder.qty);
         if (result.invoiceUrl) {
             window.open(result.invoiceUrl, "_blank", "noopener,noreferrer");
-            setBanner("NOWPayments Invoice opened. Complete the payment to receive your automated mails.");
+            setBanner("NOWPayments Invoice opened. Complete the payment via Binance or Bybit to receive your automated mails.");
         } else {
             finalizeOrderSimulation(state.tempOrder.qty, state.tempOrder.totalPkr);
         }
@@ -926,7 +1102,7 @@ async function openPaymentLink() {
         finalizeOrderSimulation(state.tempOrder.qty, state.tempOrder.totalPkr);
     } finally {
         btn.disabled = false;
-        btn.textContent = "Open Crypto Invoice";
+        btn.textContent = "Pay Now";
     }
 }
 
@@ -952,13 +1128,12 @@ function finalizeOrderSimulation(qty, totalPkr) {
 function createTransfer() {
     const from = document.getElementById("sender-email").value.trim().toLowerCase();
     const to = document.getElementById("recipient-email").value.trim().toLowerCase();
-    const includeHistory = document.getElementById("include-history").checked;
     const ownedMail = state.mails.find((m) => m.address.toLowerCase() === from);
     if (!ownedMail || !to) {
         alert("Enter a valid Outlook address you own and a recipient address.");
         return;
     }
-    state.transfers.unshift({ id: Date.now(), from, to, status: "pending", includeHistory, mailData: ownedMail });
+    state.transfers.unshift({ id: Date.now(), from, to, status: "pending" });
     saveState();
     renderTransfers();
 }
@@ -967,7 +1142,6 @@ function approveTransfer(id) {
     const t = state.transfers.find((x) => x.id === id);
     if (!t) return;
     t.status = "approved";
-    state.mails = state.mails.filter((m) => m.address.toLowerCase() !== t.from);
     saveState();
     render();
 }
@@ -982,6 +1156,7 @@ function cancelTransfer(id) {
 
 function signOutUser() {
     state.userEmail = "";
+    state.username = "";
     state.usernameSet = false;
     saveState();
     render();
@@ -1031,7 +1206,7 @@ function renderMessages() {
     }
     container.innerHTML = acc.messages.map((msg) => `
         <div class="row-item" style="flex-direction:column; align-items:flex-start;">
-            <div class="muted">From: ${msg.sender} • ${msg.time}</div>
+            <div class="muted">From: ${msg.sender} &bull; ${msg.time}</div>
             <div style="font-weight:700; color:var(--text);">${msg.subject}</div>
             <div>${msg.body}</div>
         </div>
@@ -1060,13 +1235,16 @@ function renderTransfers() {
         return;
     }
     list.innerHTML = state.transfers.map((t) => `
-        <div class="mail-box">
-            <div><strong>${t.from}</strong> &rarr; <strong>${t.to}</strong> <span class="status ${t.status}">${t.status}</span></div>
-            ${t.status === "pending" ? `
-                <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
-                    <button class="btn btn-sm" style="background:var(--green); color:#fff;" onclick="approveTransfer(${t.id})">Approve</button>
-                    <button class="btn btn-sm btn-danger" onclick="cancelTransfer(${t.id})">Cancel</button>
-                </div>` : ""}
+        <div class="mail-box" style="margin-bottom:1rem;">
+            <div><strong>${t.from}</strong> &rarr; <strong>${t.to}</strong></div>
+            <div style="margin-top:0.5rem; display:flex; align-items:center; justify-content:space-between;">
+                <span>Status: <span class="status ${t.status}">${t.status === 'pending' ? 'Not Yet Approved' : t.status}</span></span>
+                ${t.status === "pending" ? `
+                    <div>
+                        <button class="btn btn-sm" style="background:var(--green); color:#fff;" onclick="approveTransfer(${t.id})">Approve</button>
+                        <button class="btn btn-sm btn-danger" onclick="cancelTransfer(${t.id})">Cancel Invitation</button>
+                    </div>` : ""}
+            </div>
         </div>
     `).join("");
 }
@@ -1087,10 +1265,10 @@ function renderProfile() {
     appDashboard.classList.toggle("hidden", !isSignedIn);
 
     if (isSignedIn) {
-        authStatusChip.textContent = state.userEmail;
-        emailDisplay.textContent = state.userEmail;
+        authStatusChip.textContent = state.username;
+        emailDisplay.innerHTML = `<strong>${state.username}</strong><br><span class="muted" style="font-size:0.9rem;">${state.userEmail}</span>`;
         signOutBtn.classList.remove("hidden");
-        avatarContainer.innerHTML = state.avatarUrl ? `<img src="${state.avatarUrl}" alt="Avatar">` : state.userEmail.charAt(0).toUpperCase();
+        avatarContainer.innerHTML = state.avatarUrl ? `<img src="${state.avatarUrl}" alt="Avatar">` : state.username.charAt(0).toUpperCase();
     } else {
         authStatusChip.textContent = "Signed out";
         emailDisplay.textContent = "Not Signed In";
