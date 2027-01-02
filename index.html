@@ -218,7 +218,7 @@
       <a href="#admin-panel" id="admin-nav" class="hidden">Admin Dashboard</a>
     </nav>
     <div class="header-right">
-      <span class="pill" id="auth-status">Signed in: irfandesiboyyt@gmail.com</span>
+      <span class="pill" id="auth-status">Signed out</span>
       <button class="btn btn-secondary btn-sm" onclick="signInWithGmail()">Continue with Gmail</button>
       <button class="btn btn-danger btn-sm" onclick="signOutUser()">Sign Out</button>
     </div>
@@ -289,10 +289,10 @@
     const SUPABASE_FUNCTION_URL = "https://curfchstifdiiggltbnq.supabase.co/functions/v1/payments";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_dvNAAB6b3Ep7gnC7sd4stw_8RLMnggR";
 
-    const STORAGE_KEY = "clear_mail_pro_state_v2";
+    const STORAGE_KEY = "clear_mail_pro_state_v3";
 
     const defaultState = {
-      userEmail: "irfandesiboyyt@gmail.com",
+      userEmail: "",
       mails: [],
       transfers: [],
       notifications: [],
@@ -359,7 +359,7 @@
     }
 
     function signInWithGmail() {
-      const input = prompt("Enter your @gmail.com address:", state.userEmail || ADMIN_EMAIL);
+      const input = prompt("Enter your @gmail.com address:", state.userEmail || "");
       if (!input) return;
       const clean = input.trim().toLowerCase();
       if (!isGmail(clean)) {
@@ -551,7 +551,7 @@
 
     function renderAdmin() {
       resetDailyStatsIfNeeded();
-      const isAdmin = state.userEmail.toLowerCase() === ADMIN_EMAIL;
+      const isAdmin = state.userEmail.length > 0 && state.userEmail.toLowerCase() === ADMIN_EMAIL;
       document.getElementById("admin-panel").classList.toggle("hidden", !isAdmin);
       document.getElementById("admin-nav").classList.toggle("hidden", !isAdmin);
       if (!isAdmin) return;
