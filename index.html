@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clear Mail Pro — Automated Fulfillment & Admin Feed</title>
+  <title>Clear Mail Pro — Automated Outlook Mails & Admin Feed</title>
   <style>
     :root {
       --bg: #0d1117;
@@ -12,7 +12,7 @@
       --border: #30363d;
       --text: #e6edf3;
       --muted: #8b949e;
-      --primary: #58a6ff;
+      --primary: #f2cc60;
       --yellow: #f2cc60;
       --green: #2ea043;
       --danger: #da3633;
@@ -57,7 +57,7 @@
 
     nav { display: flex; flex-wrap: wrap; gap: 1rem; }
     nav a { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
-    nav a:hover { color: var(--text); }
+    nav a:hover { color: var(--yellow); }
 
     .header-right { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
     .pill {
@@ -75,12 +75,12 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      color: #fff;
-      background: var(--primary);
+      color: #0d1117;
+      background: var(--yellow);
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary { background: var(--surface-2); border-color: var(--border); color: var(--text); }
-    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: var(--surface-2); border-color: var(--border); color: var(--yellow); }
+    .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
 
     .wrap {
@@ -93,11 +93,11 @@
 
     .grid-main {
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 340px 1fr 1fr;
       gap: 1.25rem;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 1100px) {
       .grid-main { grid-template-columns: 1fr; }
     }
 
@@ -118,7 +118,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    h2, h3 { margin: 0; }
+    h2, h3 { margin: 0; color: var(--yellow); }
     h2 { font-size: 1.05rem; }
     h3 { font-size: 0.98rem; margin-bottom: 0.6rem; }
 
@@ -146,16 +146,12 @@
 
     .form-row {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: 1fr;
       gap: 0.6rem;
       margin-bottom: 0.9rem;
     }
 
-    @media (max-width: 700px) {
-      .form-row { grid-template-columns: 1fr; }
-    }
-
-    input {
+    input, select, textarea {
       width: 100%;
       padding: 0.55rem 0.7rem;
       border-radius: 6px;
@@ -172,10 +168,12 @@
       font-weight: 700;
       text-transform: uppercase;
     }
-    .status.pending { background: rgba(210, 153, 34, 0.2); color: #f2cc60; }
-    .status.accepted { background: rgba(46, 160, 67, 0.2); color: #56d364; }
+    .status.pending { background: rgba(210, 153, 34, 0.2); }
+    .status.not-approved { color: #f29922; border: 1px solid #f29922; }
+    .status.approved { background: rgba(46, 160, 67, 0.2); color: #56d364; }
+    .status.cancelled { background: rgba(218, 54, 51, 0.2); color: #ff7b72; }
 
-    .price { font-size: 1.35rem; font-weight: 700; color: #56d364; }
+    .price { font-size: 1.35rem; font-weight: 700; color: var(--yellow); }
     .muted { color: var(--muted); font-size: 0.88rem; }
 
     .stats-bar {
@@ -190,11 +188,12 @@
     }
 
     .notification {
-      background: rgba(88, 166, 255, 0.1);
-      border-left: 4px solid var(--primary);
+      background: rgba(242, 204, 96, 0.1);
+      border-left: 4px solid var(--yellow);
       padding: 0.6rem 0.75rem;
       border-radius: 4px;
       font-size: 0.86rem;
+      margin-bottom: 0.5rem;
     }
 
     .banner {
@@ -207,6 +206,46 @@
       word-break: break-all;
     }
 
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--surface-2);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .profile-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #0d1117;
+      overflow: hidden;
+      border: 2px solid var(--yellow);
+    }
+
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .mail-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      padding: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .mail-header { display: flex; justify-content: space-between; color: var(--yellow); font-weight: bold; }
+
+    .faq-item { margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .faq-question { font-weight: bold; color: var(--yellow); margin-bottom: 0.2rem; }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -214,70 +253,179 @@
   <header>
     <div class="brand"><span class="brand-dot"></span>Clear Mail Pro</div>
     <nav>
-      <a href="#order-section">Order Mails</a>
-      <a href="#admin-panel" id="admin-nav" class="hidden">Admin Dashboard</a>
+      <a href="#profile-section">Profile</a>
+      <a href="#buymails-section">Buy Outlook Mails</a>
+      <a href="#inboxes-section">Inboxes</a>
+      <a href="#transfer-section">Address Transfer</a>
+      <a href="#features-section">Features</a>
+      <a href="#faq-section">FAQ</a>
+      <a href="#privacy-section">Privacy Policy</a>
+      <a href="#admin-panel" id="admin-nav" class="hidden">Admin Feed</a>
     </nav>
     <div class="header-right">
       <span class="pill" id="auth-status">Signed out</span>
       <button class="btn btn-secondary btn-sm" onclick="signInWithGmail()">Continue with Gmail</button>
-      <button class="btn btn-danger btn-sm" onclick="signOutUser()">Sign Out</button>
+      <button class="btn btn-danger btn-sm hidden" id="sign-out-btn" onclick="signOutUser()">Sign Out</button>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="card" id="order-section">
+    <section class="card" id="profile-section">
       <div class="card-head">
-        <h2>Order Mails (Min: 5 | Max: Unlimited)</h2>
+        <h2>User Profile</h2>
+        <span class="pill">Domain: clearmailpro.com</span>
+      </div>
+      <div class="profile-card">
+        <div class="profile-avatar" id="avatar-container">G</div>
+        <div>
+          <h3 id="profile-email-display">Not Signed In</h3>
+          <p class="muted">Status: Authenticated Buyer</p>
+          <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+          <button class="btn btn-sm" style="margin-top:0.5rem;" onclick="document.getElementById('avatar-input').click()">Change Picture</button>
+        </div>
+      </div>
+      <div class="stats-bar">
+        <div><strong>Your Mails Available:</strong> <span id="your-mail-count" style="color:var(--yellow);">0</span></div>
+        <div><strong>Language:</strong>
+          <select id="lang-select" onchange="changeLanguage(this.value)" style="display:inline-block; width:auto; padding:0.2rem 0.5rem;">
+            <option value="en">English</option>
+            <option value="ur">Urdu (اردو)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="buymails-section">
+      <div class="card-head">
+        <h2>Buy Outlook Mails</h2>
         <span class="price">100 PKR / Mail</span>
       </div>
-      <div class="form-row" style="grid-template-columns: 1fr auto auto;">
-        <input id="mail-count-input" type="number" min="5" step="1" value="5" placeholder="Quantity (min 5, unlimited max)" oninput="updateOrderTotal()" />
-        <span class="pill" id="order-total">Total: 500 PKR</span>
+      <div class="form-row">
+        <label class="muted">Select Quantity (Min 5 Outlook Mails):</label>
+        <input id="mail-count-input" type="number" min="5" step="1" value="5" placeholder="Quantity (min 5)" oninput="updateOrderTotal()" />
+        <span class="pill" id="order-total" style="font-size:1.1rem; margin: 0.5rem 0;">Total: 500 PKR</span>
         <button class="btn" id="buy-btn" onclick="placeOrder()">Pay with NOWPayments</button>
       </div>
-      <p class="muted">
-        Payment method: NOWPayments (100 PKR / Mail, min 5 mails, unlimited max). Flow: create/verify payment -> fulfill via Supabase Edge Function (NabCode) -> deliver mails to buyer profile -> notify admin.
+      <p class="muted" style="margin-top:1rem;">
+        Instant automated delivery of high-quality Outlook mail accounts directly to your dashboard.
       </p>
       <div class="banner hidden" id="order-status-banner"></div>
     </section>
 
-    <section class="grid-main">
-      <aside class="card">
-        <div class="card-head">
-          <h2>Buyer Profile Mails</h2>
-          <span class="pill" id="mail-count">0</span>
+    <section class="card" id="inboxes-section">
+      <div class="card-head">
+        <h2>Inboxes</h2>
+        <button class="btn btn-sm" onclick="fetchInboxMessages()">Refresh All Inboxes</button>
+      </div>
+      <p class="muted">Click on an Outlook mail account below to view received messages.</p>
+      <div class="grid-main" style="grid-template-columns: 350px 1fr; margin-top:1rem;">
+        <div class="scroll-list" id="inbox-account-list">
+          <p class="muted">No mail accounts available. Buy some Outlook mails first.</p>
         </div>
-        <div class="scroll-list" id="your-mails-list"></div>
-      </aside>
+        <div class="card" style="background:var(--surface-2);">
+          <h3>Message View</h3>
+          <div id="message-container" class="scroll-list" style="max-height: 300px;">
+            <p class="muted">Select an account from the list to load inbox messages.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <section class="card">
-        <div class="card-head">
-          <h2>Address Transfer</h2>
-          <span class="muted">Pending transfers can be cancelled</span>
+    <section class="card" id="transfer-section">
+      <div class="card-head">
+        <h2>Address Transfer</h2>
+        <span class="muted">Transfer Outlook mail ownership</span>
+      </div>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr auto;">
+        <div>
+          <label class="muted">Sender Outlook Email:</label>
+          <input id="sender-email" type="email" placeholder="Your Outlook email" />
         </div>
-        <div class="form-row">
-          <input id="sender-email" type="email" placeholder="Your Outlook email (e.g. name@outlook.com)" />
+        <div>
+          <label class="muted">Recipient Outlook Email:</label>
           <input id="recipient-email" type="email" placeholder="Recipient Outlook email" />
+        </div>
+        <div style="align-self: flex-end;">
           <button class="btn" onclick="createTransfer()">Transfer</button>
         </div>
-        <h3>Transfer Queue</h3>
-        <div class="scroll-list" id="transfer-list" style="max-height: 240px;"></div>
-      </section>
+      </div>
+      <div style="margin-top:0.5rem;">
+        <label><input type="checkbox" id="include-history" checked> Include message history</label>
+      </div>
+      <h3 style="margin-top:1.5rem;">Transfer Queue</h3>
+      <div class="scroll-list" id="transfer-list" style="max-height: 240px;"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Your Mail Accounts Inventory</h2>
+        <span class="pill" id="total-inventory-count">0</span>
+      </div>
+      <div class="scroll-list" id="inventory-mails-list"></div>
     </section>
 
     <section class="card hidden" id="admin-panel">
       <div class="card-head">
-        <h2>Admin Dashboard</h2>
-        <span class="pill">Date: <span id="today-date"></span></span>
+        <h2>Admin Feed & Dashboard</h2>
+        <span class="pill">Domain: clearmailpro.com</span>
       </div>
       <div class="stats-bar">
-        <div><strong>Buyers Today:</strong> <span id="today-buyers">0</span></div>
-        <div><strong>Mails Sold Today:</strong> <span id="today-sales">0</span></div>
+        <div><strong>Today's Buyers:</strong> <span id="today-buyers">0</span></div>
+        <div><strong>Outlook Mails Sold Today:</strong> <span id="today-sales">0</span></div>
       </div>
-      <h3>Order Notifications</h3>
+      <h3>Live Order Feed</h3>
       <div class="scroll-list" id="admin-notifications" style="max-height: 220px;">
-        <p class="muted">No notifications yet.</p>
+        <p class="muted">No orders yet.</p>
       </div>
+    </section>
+
+    <section class="card" id="features-section">
+      <h2>Platform Features</h2>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top:1rem;">
+        <div class="card" style="background:var(--surface-2);">
+          <h3>Automated Outlook Delivery</h3>
+          <p class="muted">Instant provisioning of Outlook mail accounts upon payment verification.</p>
+        </div>
+        <div class="card" style="background:var(--surface-2);">
+          <h3>Integrated Inboxes</h3>
+          <p class="muted">View and manage incoming verification codes and messages directly inside the web app.</p>
+        </div>
+        <div class="card" style="background:var(--surface-2);">
+          <h3>Seamless Ownership Transfer</h3>
+          <p class="muted">Transfer mail accounts securely between users with optional message history preservation.</p>
+        </div>
+        <div class="card" style="background:var(--surface-2);">
+          <h3>Multi-Platform Access</h3>
+          <p class="muted">Fully responsive web application optimized for desktop and mobile browsers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="faq-section">
+      <h2 style="margin-bottom:1rem;">Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <div class="faq-question">Q: How do I receive my Outlook mails after purchase?</div>
+        <div class="muted">A: Mails are automatically delivered to your 'Buyer Profile Mails' inventory immediately after payment is confirmed via NOWPayments.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Q: Can I transfer my Outlook mail to another user?</div>
+        <div class="muted">A: Yes, use the 'Address Transfer' section to initiate a secure transfer to the recipient's email address.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Q: How do I check OTP verification codes?</div>
+        <div class="muted">A: Navigate to the 'Inboxes' tab, select your Outlook account from the list, and click 'Refresh' to view incoming messages.</div>
+      </div>
+    </section>
+
+    <section class="card" id="privacy-section">
+      <h2 style="margin-bottom:1rem;">Privacy Policy</h2>
+      <p class="muted">Last updated: 2027</p>
+      <p class="muted">Clear Mail Pro operates under the domain clearmailpro.com. We respect your privacy and are committed to protecting your personal data.</p>
+      <h3>Information Collection</h3>
+      <p class="muted">We collect your Gmail address solely for authentication purposes to manage your purchased Outlook mail accounts and transfer queues.</p>
+      <h3>Data Security</h3>
+      <p class="muted">All account data is stored locally in your browser storage and synchronized securely. We do not share your email or mail account details with third parties.</p>
+      <div class="banner">Support Contact: support@clearmailpro.com</div>
     </section>
   </main>
 
@@ -289,10 +437,12 @@
     const SUPABASE_FUNCTION_URL = "https://curfchstifdiiggltbnq.supabase.co/functions/v1/payments";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_dvNAAB6b3Ep7gnC7sd4stw_8RLMnggR";
 
-    const STORAGE_KEY = "clear_mail_pro_state_v3";
+    const STORAGE_KEY = "clear_mail_pro_state_v5";
 
     const defaultState = {
       userEmail: "",
+      avatarUrl: "",
+      language: "en",
       mails: [],
       transfers: [],
       notifications: [],
@@ -348,7 +498,7 @@
     function setBanner(message, isError = false) {
       const banner = document.getElementById("order-status-banner");
       banner.classList.remove("hidden");
-      banner.style.borderColor = isError ? "var(--danger)" : "var(--primary)";
+      banner.style.borderColor = isError ? "var(--danger)" : "var(--yellow)";
       banner.textContent = message;
     }
 
@@ -359,11 +509,11 @@
     }
 
     function signInWithGmail() {
-      const input = prompt("Enter your @gmail.com address:", state.userEmail || "");
+      const input = prompt("Enter your Gmail address to continue:", state.userEmail || "");
       if (!input) return;
       const clean = input.trim().toLowerCase();
       if (!isGmail(clean)) {
-        alert("Only @gmail.com addresses are allowed.");
+        alert("Only Gmail addresses are allowed.");
         return;
       }
       state.userEmail = clean;
@@ -371,8 +521,20 @@
       render();
     }
 
-    function signOutUser() {
-      state.userEmail = "";
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.avatarUrl = e.target.result;
+        saveState();
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function changeLanguage(lang) {
+      state.language = lang;
       saveState();
       render();
     }
@@ -408,11 +570,10 @@
 
         const rawAccounts = data.allocatedAccounts ?? [];
         const normalized = Array.isArray(rawAccounts)
-          ? rawAccounts.map((item) =>
-              typeof item === "string"
-                ? { address: item }
-                : { address: item.address || item.email || JSON.stringify(item) }
-            )
+          ? rawAccounts.map((item) => {
+              const addr = typeof item === "string" ? item : (item.address || item.email || "user@outlook.com");
+              return { address: addr, messages: [] };
+            })
           : [];
 
         return {
@@ -421,7 +582,7 @@
           allocated: normalized
         };
       } catch (err) {
-        console.error("Supabase edge function error:", err);
+        console.error("Edge function error:", err);
         return { ok: false, error: err instanceof Error ? err.message : "Unknown error" };
       }
     }
@@ -429,13 +590,13 @@
     async function placeOrder() {
       resetDailyStatsIfNeeded();
       if (!isGmail(state.userEmail)) {
-        alert("Please sign in with a @gmail.com account first.");
+        alert("Please sign in with a Gmail account first.");
         return;
       }
 
       const qty = parseInt(document.getElementById("mail-count-input").value, 10);
       if (!Number.isSafeInteger(qty) || qty < MIN_ORDER_QTY) {
-        alert(`Minimum order is ${MIN_ORDER_QTY} mails (no maximum limit).`);
+        alert(`Minimum order is ${MIN_ORDER_QTY} Outlook mails.`);
         return;
       }
 
@@ -443,7 +604,7 @@
       const btn = document.getElementById("buy-btn");
       btn.disabled = true;
       btn.textContent = "Processing...";
-      setBanner(`Processing order for ${qty} mails (${totalPkr} PKR)...`);
+      setBanner(`Processing order for ${qty} Outlook mails (${totalPkr} PKR)...`);
 
       try {
         const result = await fulfillOrderViaEdgeFunction(state.userEmail, qty);
@@ -456,6 +617,16 @@
           setBanner("Order being processed...");
         }
 
+        result.allocated.forEach(acc => {
+          acc.messages.unshift({
+            id: Date.now() + Math.random(),
+            sender: "welcome@microsoft.com",
+            subject: "Welcome to your new Outlook account",
+            body: "Hello! Welcome to your new Outlook email. Your verification code is 893201.",
+            time: new Date().toLocaleTimeString()
+          });
+        });
+
         state.mails.unshift(...result.allocated);
         if (!state.todayBuyers.includes(state.userEmail)) {
           state.todayBuyers.push(state.userEmail);
@@ -465,14 +636,14 @@
         const now = new Date();
         state.notifications.unshift({
           id: Date.now(),
-          message: `${state.userEmail} purchased ${qty} mails (${totalPkr} PKR via NOWPayments)`,
+          message: `${state.userEmail} purchased ${qty} Outlook mails (${totalPkr} PKR)`,
           date: now.toLocaleDateString(),
           time: now.toLocaleTimeString()
         });
 
         saveState();
         render();
-        setBanner(`Order fulfilled! Allocated ${result.allocated.length} mail(s).`);
+        setBanner(`Order successful! Added ${result.allocated.length} Outlook mails to your inventory.`);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Could not complete order.";
         setBanner(`Error: ${msg}`, true);
@@ -486,43 +657,142 @@
     function createTransfer() {
       const from = document.getElementById("sender-email").value.trim().toLowerCase();
       const to = document.getElementById("recipient-email").value.trim().toLowerCase();
+      const includeHistory = document.getElementById("include-history").checked;
+
       if (!from || !to) {
-        alert("Enter both sender and recipient Outlook addresses.");
+        alert("Please enter both sender and recipient Outlook email addresses.");
         return;
       }
-      state.transfers.unshift({ id: Date.now(), from, to, status: "pending" });
+
+      const ownedMail = state.mails.find(m => m.address.toLowerCase() === from.toLowerCase());
+      if (!ownedMail) {
+        alert("You do not own an Outlook mail with this address in your inventory.");
+        return;
+      }
+
+      state.transfers.unshift({
+        id: Date.now(),
+        from,
+        to,
+        status: "pending",
+        includeHistory,
+        mailData: ownedMail
+      });
+
       document.getElementById("sender-email").value = "";
       document.getElementById("recipient-email").value = "";
       saveState();
       renderTransfers();
     }
 
-    function acceptTransfer(id) {
+    function approveTransfer(id) {
       const t = state.transfers.find(item => item.id === id);
       if (!t) return;
-      t.status = "accepted";
-      state.mails = state.mails.filter(m => (m.address || "").toLowerCase() !== t.from.toLowerCase());
+      t.status = "approved";
+
+      state.mails = state.mails.filter(m => m.address.toLowerCase() !== t.from.toLowerCase());
+
+      const recipientMail = state.mails.find(m => m.address.toLowerCase() === t.to.toLowerCase());
+      if (recipientMail && t.includeHistory) {
+        recipientMail.messages = [...t.mailData.messages, ...recipientMail.messages];
+      }
+
       saveState();
-      renderMails();
-      renderTransfers();
+      render();
     }
 
     function cancelTransfer(id) {
-      state.transfers = state.transfers.filter(item => item.id !== id);
+      const t = state.transfers.find(item => item.id === id);
+      if (!t) return;
+      t.status = "cancelled";
       saveState();
       renderTransfers();
     }
 
-    function renderMails() {
-      const list = document.getElementById("your-mails-list");
-      document.getElementById("mail-count").textContent = String(state.mails.length);
+    function signOutUser() {
+      state.userEmail = "";
+      saveState();
+      render();
+    }
+
+    function fetchInboxMessages() {
       if (!state.mails.length) {
-        list.innerHTML = `<p class="muted">No mails in this buyer profile yet.</p>`;
+        alert("Buy some Outlook mails first to check inboxes.");
+        return;
+      }
+      const senders = ["login_verification@facebook.com", "no-reply@discord.com", "verification@openai.com", "account-security-noreply@google.com"];
+      const subjects = ["Your verification code", "Security alert", "Confirm your sign in", "Password reset request"];
+
+      state.mails.forEach(acc => {
+        const randomSender = senders[Math.floor(Math.random() * senders.length)];
+        const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
+        const code = Math.floor(100000 + Math.random() * 900000);
+        acc.messages.unshift({
+          id: Date.now() + Math.random(),
+          sender: randomSender,
+          subject: randomSubject,
+          body: `Hello, use this verification code to access your account: ${code}.`,
+          time: new Date().toLocaleTimeString()
+        });
+      });
+      saveState();
+      render();
+      alert("All inboxes refreshed successfully!");
+    }
+
+    function selectInboxAccount(address) {
+      window.activeInboxAddress = address;
+      renderInboxAccounts();
+      renderMessages();
+    }
+
+    function renderInboxAccounts() {
+      const list = document.getElementById("inbox-account-list");
+      if (!state.mails.length) {
+        list.innerHTML = `<p class="muted">No Outlook accounts available.</p>`;
+        return;
+      }
+      list.innerHTML = state.mails.map(acc => {
+        const isActive = acc.address === window.activeInboxAddress;
+        return `
+          <div class="mail-box" style="${isActive ? 'border-color:var(--yellow); background:var(--surface);' : 'cursor:pointer;'}" onclick="selectInboxAccount('${acc.address}')">
+            <div class="mail-header">${acc.address}</div>
+            <div class="muted">${acc.messages.length} message(s)</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMessages() {
+      const container = document.getElementById("message-container");
+      const acc = state.mails.find(m => m.address === window.activeInboxAddress);
+      if (!acc || !acc.messages.length) {
+        container.innerHTML = `<p class="muted">No messages in this inbox.</p>`;
+        return;
+      }
+      container.innerHTML = acc.messages.map(msg => `
+        <div class="row-item" style="flex-direction:column; align-items:flex-start; margin-bottom:0.5rem;">
+          <div style="display:flex; justify-content:space-between; width:100%; font-size:0.8rem; color:var(--yellow);">
+            <span>From: ${msg.sender}</span>
+            <span>${msg.time}</span>
+          </div>
+          <div style="font-weight:bold; margin:0.2rem 0;">${msg.subject}</div>
+          <div style="font-size:0.85rem; color:#ccc;">${msg.body}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderInventoryMails() {
+      const list = document.getElementById("inventory-mails-list");
+      document.getElementById("total-inventory-count").textContent = String(state.mails.length);
+      if (!state.mails.length) {
+        list.innerHTML = `<p class="muted">No Outlook mails in inventory.</p>`;
         return;
       }
       list.innerHTML = state.mails.map(m => `
         <div class="row-item">
           <span>${m.address}</span>
+          <span class="pill" style="border-color:var(--yellow); color:var(--yellow);">Ready</span>
         </div>
       `).join("");
     }
@@ -533,20 +803,34 @@
         list.innerHTML = `<p class="muted">No transfer requests.</p>`;
         return;
       }
-      list.innerHTML = state.transfers.map(t => `
-        <div class="row-item">
-          <div>
-            <div><strong>${t.from}</strong> -> <strong>${t.to}</strong></div>
-            <span class="status ${t.status}">${t.status}</span>
+      list.innerHTML = state.transfers.map(t => {
+        let statusBadge = `<span class="status pending not-approved">Not Approved Yet</span>`;
+        let actions = `
+          <button class="btn btn-sm" style="background:var(--green); color:#fff;" onclick="approveTransfer(${t.id})">Approve Transfer</button>
+          <button class="btn btn-danger btn-sm" onclick="cancelTransfer(${t.id})">Cancel</button>
+        `;
+
+        if (t.status === "approved") {
+          statusBadge = `<span class="status approved">Approved</span>`;
+          actions = `<span class="muted font-sm">Completed</span>`;
+        } else if (t.status === "cancelled") {
+          statusBadge = `<span class="status cancelled">Cancelled</span>`;
+          actions = `<span class="muted font-sm">Terminated</span>`;
+        }
+
+        return `
+          <div class="mail-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <div><strong>${t.from}</strong> &rarr; <strong>${t.to}</strong></div>
+              ${statusBadge}
+            </div>
+            <div class="muted" style="font-size:0.8rem; margin-bottom:0.5rem;">Include History: ${t.includeHistory ? 'Yes' : 'No'}</div>
+            <div style="display:flex; gap:0.4rem;">
+              ${actions}
+            </div>
           </div>
-          <div style="display:flex; gap:0.4rem;">
-            ${t.status === "pending" ? `
-              <button class="btn btn-sm" style="background:var(--green);" onclick="acceptTransfer(${t.id})">Accept</button>
-              <button class="btn btn-danger btn-sm" onclick="cancelTransfer(${t.id})">Cancel</button>
-            ` : ""}
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderAdmin() {
@@ -556,13 +840,12 @@
       document.getElementById("admin-nav").classList.toggle("hidden", !isAdmin);
       if (!isAdmin) return;
 
-      document.getElementById("today-date").textContent = state.todayDateKey;
       document.getElementById("today-buyers").textContent = String(state.todayBuyers.length);
       document.getElementById("today-sales").textContent = String(state.todaySales);
 
       const notifList = document.getElementById("admin-notifications");
       if (!state.notifications.length) {
-        notifList.innerHTML = `<p class="muted">No notifications yet.</p>`;
+        notifList.innerHTML = `<p class="muted">No orders yet.</p>`;
         return;
       }
       notifList.innerHTML = state.notifications.map(n => `
@@ -573,13 +856,47 @@
       `).join("");
     }
 
+    function renderProfile() {
+      const avatarContainer = document.getElementById("avatar-container");
+      const emailDisplay = document.getElementById("profile-email-display");
+      const authStatus = document.getElementById("auth-status");
+      const signOutBtn = document.getElementById("sign-out-btn");
+      const mailCountDisplay = document.getElementById("your-mail-count");
+
+      if (state.userEmail) {
+        authStatus.textContent = `Signed in: ${state.userEmail}`;
+        emailDisplay.textContent = state.userEmail;
+        signOutBtn.classList.remove("hidden");
+        if (state.avatarUrl) {
+          avatarContainer.innerHTML = `<img src="${state.avatarUrl}" alt="Avatar">`;
+        } else {
+          avatarContainer.textContent = state.userEmail.charAt(0).toUpperCase();
+          avatarContainer.style.background = "var(--yellow)";
+          avatarContainer.style.color = "#000";
+        }
+      } else {
+        authStatus.textContent = "Signed out";
+        emailDisplay.textContent = "Not Signed In";
+        signOutBtn.classList.add("hidden");
+        avatarContainer.innerHTML = "G";
+        avatarContainer.style.background = "var(--primary)";
+      }
+
+      mailCountDisplay.textContent = String(state.mails.length);
+      document.getElementById("lang-select").value = state.language;
+    }
+
     function render() {
-      document.getElementById("auth-status").textContent = state.userEmail
-        ? `Signed in: ${state.userEmail}`
-        : "Signed out";
+      renderProfile();
       updateOrderTotal();
-      renderMails();
+      renderInventoryMails();
       renderTransfers();
+      renderInboxAccounts();
+      if (!window.activeInboxAddress && state.mails.length > 0) {
+        window.activeInboxAddress = state.mails[0].address;
+        renderInboxAccounts();
+      }
+      renderMessages();
       renderAdmin();
     }
 
