@@ -204,6 +204,7 @@
       background: var(--surface-2);
       margin-top: 0.75rem;
       font-size: 0.88rem;
+      word-break: break-all;
     }
 
     .hidden { display: none; }
@@ -224,7 +225,6 @@
   </header>
 
   <main class="wrap">
-    <!-- Order Section (Minimum 5 Mails, Unlimited Max) -->
     <section class="card" id="order-section">
       <div class="card-head">
         <h2>Order Mails (Min: 5 | Max: Unlimited)</h2>
@@ -241,7 +241,6 @@
       <div class="banner hidden" id="order-status-banner"></div>
     </section>
 
-    <!-- Buyer Profile Mails + Address Transfer -->
     <section class="grid-main">
       <aside class="card">
         <div class="card-head">
@@ -266,7 +265,6 @@
       </section>
     </section>
 
-    <!-- Admin Dashboard (Notification-only summary + daily stats) -->
     <section class="card hidden" id="admin-panel">
       <div class="card-head">
         <h2>Admin Dashboard</h2>
@@ -276,7 +274,10 @@
         <div><strong>Buyers Today:</strong> <span id="today-buyers">0</span></div>
         <div><strong>Mails Sold Today:</strong> <span id="today-sales">0</span></div>
       </div>
-      <div class="scroll-list" id="admin-notifications" style="max-height: 220px;"></div>
+      <h3>Order Notifications</h3>
+      <div class="scroll-list" id="admin-notifications" style="max-height: 220px;">
+        <p class="muted">No notifications yet.</p>
+      </div>
     </section>
   </main>
 
@@ -285,14 +286,10 @@
     const PRICE_PER_MAIL_PKR = 100;
     const MIN_ORDER_QTY = 5;
 
-    const SUPABASE_FUNCTION_URL = "https://curfchstifdiiggltbnq.supabase.co/functions/v1/NABCODE-";
+    const SUPABASE_FUNCTION_URL = "https://curfchstifdiiggltbnq.supabase.co/functions/v1/payments";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_dvNAAB6b3Ep7gnC7sd4stw_8RLMnggR";
 
-    // Optional: if you have a separate edge function for NOWPayments invoice creation, set it here.
-    // Leave empty ("") to fulfill directly via NABCODE- during testing.
-    const NOWPAYMENTS_FUNCTION_URL = "";
-
-    const STORAGE_KEY = "clear_mail_pro_state_v1";
+    const STORAGE_KEY = "clear_mail_pro_state_v2";
 
     const defaultState = {
       userEmail: "irfandesiboyyt@gmail.com",
@@ -327,9 +324,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        // ignore storage quota errors
-      }
+      } catch {}
     }
 
     function getDateKey() {
@@ -382,66 +377,53 @@
       render();
     }
 
-    async function createNowPaymentsInvoice(buyerEmail, qty, totalPkr) {
-      if (!NOWPAYMENTS_FUNCTION_URL) return null;
-      const res = await fetch(NOWPAYMENTS_FUNCTION_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-          "apikey": SUPABASE_PUBLISHABLE_KEY
-        },
-        body: JSON.stringify({
-          buyerEmail,
-          quantity: qty,
-          priceAmount: totalPkr,
-          priceCurrency: "pkr"
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to create NOWPayments invoice");
-      }
-      return data;
-    }
-
-    async function fulfillOrderViaBackend(buyerEmail, qty) {
-      const response = await fetch(SUPABASE_FUNCTION_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-          "apikey": SUPABASE_PUBLISHABLE_KEY
-        },
-        body: JSON.stringify({
-          quantity: qty,
-          buyerEmail: buyerEmail,
-          productType: "outlook"
-        })
-      });
-
-      const rawText = await response.text();
-      let data = {};
+    async function fulfillOrderViaEdgeFunction(buyerEmail, qty) {
       try {
-        data = rawText ? JSON.parse(rawText) : {};
-      } catch {
-        data = { error: rawText || "Invalid JSON from Edge Function" };
+        const response = await fetch(SUPABASE_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "apikey": SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({
+            action: "full-order",
+            quantity: qty,
+            buyerEmail: buyerEmail,
+            payCurrency: "usdttrc20"
+          })
+        });
+
+        const rawText = await response.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch {
+          data = { error: rawText || "Invalid JSON from Edge Function" };
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || data.message || `Edge Function error (${response.status})`);
+        }
+
+        const rawAccounts = data.allocatedAccounts ?? [];
+        const normalized = Array.isArray(rawAccounts)
+          ? rawAccounts.map((item) =>
+              typeof item === "string"
+                ? { address: item }
+                : { address: item.address || item.email || JSON.stringify(item) }
+            )
+          : [];
+
+        return {
+          ok: true,
+          invoiceUrl: data.invoiceUrl || null,
+          allocated: normalized
+        };
+      } catch (err) {
+        console.error("Supabase edge function error:", err);
+        return { ok: false, error: err instanceof Error ? err.message : "Unknown error" };
       }
-
-      if (!response.ok) {
-        throw new Error(data.error || data.message || `Edge Function error (${response.status})`);
-      }
-
-      const rawAccounts = data.allocatedAccounts ?? data.allocatedMails ?? data.accounts ?? [];
-      const normalized = Array.isArray(rawAccounts)
-        ? rawAccounts.map((item) =>
-            typeof item === "string"
-              ? { address: item }
-              : { address: item.address || item.email || JSON.stringify(item) }
-          )
-        : [];
-
-      return { ok: true, allocated: normalized };
     }
 
     async function placeOrder() {
@@ -461,17 +443,18 @@
       const btn = document.getElementById("buy-btn");
       btn.disabled = true;
       btn.textContent = "Processing...";
-      setBanner(`Starting NOWPayments order for ${qty} mails (${totalPkr} PKR)...`);
+      setBanner(`Processing order for ${qty} mails (${totalPkr} PKR)...`);
 
       try {
-        const invoice = await createNowPaymentsInvoice(state.userEmail, qty, totalPkr);
-        if (invoice && invoice.invoice_url) {
-          setBanner(`NOWPayments invoice created. Complete payment here: ${invoice.invoice_url}`);
-          window.open(invoice.invoice_url, "_blank", "noopener,noreferrer");
-        }
+        const result = await fulfillOrderViaEdgeFunction(state.userEmail, qty);
+        if (!result.ok) throw new Error(result.error || "Fulfillment failed");
 
-        const result = await fulfillOrderViaBackend(state.userEmail, qty);
-        if (!result.ok) throw new Error("Fulfillment failed");
+        if (result.invoiceUrl) {
+          setBanner(`Payment invoice created. Complete payment here: ${result.invoiceUrl}`);
+          window.open(result.invoiceUrl, "_blank", "noopener,noreferrer");
+        } else {
+          setBanner("Order being processed...");
+        }
 
         state.mails.unshift(...result.allocated);
         if (!state.todayBuyers.includes(state.userEmail)) {
