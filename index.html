@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clear Mail Pro — Secure Inbox & Address Transfer</title>
+  <title>Clear Mail Pro — Automated Fulfillment & Admin Feed</title>
   <style>
     :root {
       --bg: #0d1117;
@@ -13,8 +13,8 @@
       --text: #e6edf3;
       --muted: #8b949e;
       --primary: #58a6ff;
+      --yellow: #f2cc60;
       --green: #2ea043;
-      --amber: #d29922;
       --danger: #da3633;
     }
 
@@ -38,7 +38,22 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .brand { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--yellow);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--yellow);
+      display: inline-block;
+    }
 
     nav { display: flex; flex-wrap: wrap; gap: 1rem; }
     nav a { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
@@ -102,12 +117,12 @@
       border-bottom: 1px solid var(--border);
     }
 
-    h2, h3, h4 { margin: 0; }
+    h2, h3 { margin: 0; }
     h2 { font-size: 1.05rem; }
     h3 { font-size: 0.98rem; margin-bottom: 0.6rem; }
 
     .scroll-list {
-      max-height: 380px;
+      max-height: 360px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -162,175 +177,141 @@
     .price { font-size: 1.35rem; font-weight: 700; color: #56d364; }
     .muted { color: var(--muted); font-size: 0.88rem; }
 
-    .cards-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.85rem;
-      margin-top: 0.85rem;
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td {
-      text-align: left;
-      padding: 0.6rem 0.5rem;
-      border-bottom: 1px solid var(--border);
+    .notification {
+      background: rgba(88, 166, 255, 0.1);
+      border-left: 4px solid var(--primary);
+      padding: 0.6rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.86rem;
     }
-    th { color: var(--muted); font-weight: 600; }
 
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">Clear Mail Pro</div>
+    <div class="brand"><span class="brand-dot"></span>Clear Mail Pro</div>
     <nav>
-      <a href="#how-it-works">How It Works</a>
-      <a href="#app-download">Download App</a>
+      <a href="#order-section">Order Mails</a>
       <a href="#admin-panel" id="admin-nav" class="hidden">Admin Dashboard</a>
     </nav>
     <div class="header-right">
       <span class="pill" id="auth-status">Signed in: irfandesiboyyt@gmail.com</span>
-      <button class="btn btn-secondary btn-sm" id="google-login-btn" onclick="signInWithGmail()">Continue with Gmail</button>
+      <button class="btn btn-secondary btn-sm" onclick="signInWithGmail()">Continue with Gmail</button>
       <button class="btn btn-danger btn-sm" onclick="signOutUser()">Sign Out</button>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- Auth / Username Gate (Client-side UI placeholder; enforce in backend/auth provider) -->
-    <section class="card" id="auth-card">
+    <!-- Order Section (Minimum 5 Mails, Unlimited Max) -->
+    <section class="card" id="order-section">
       <div class="card-head">
-        <h2>Account & Username Setup</h2>
-        <span class="pill">@gmail.com Only</span>
+        <h2>Order Mails (Min: 5 | Max: Unlimited)</h2>
+        <span class="price">100 PKR / Mail</span>
       </div>
-      <div class="form-row" style="grid-template-columns: 1fr auto;">
-        <input id="username-input" type="text" placeholder="Choose a unique username (e.g. irfan_pro)" />
-        <button class="btn" onclick="saveUsername()">Save Username</button>
+      <div class="form-row" style="grid-template-columns: 1fr auto auto;">
+        <input id="mail-count-input" type="number" min="5" step="1" value="5" placeholder="Quantity (min 5, unlimited max)" oninput="updateOrderTotal()" />
+        <span class="pill" id="order-total">Total: 500 PKR</span>
+        <button class="btn" id="buy-btn" onclick="placeOrder()">Pay with NOWPayments</button>
       </div>
-      <p class="muted" id="username-msg">Username: not set yet.</p>
+      <p class="muted">
+        Payment method: NOWPayments (100 PKR / Mail, min 5 mails, unlimited max). Backend flow: verify IPN webhook -> call NabCode API on server -> deliver mails directly to buyer profile -> send notification to admin.
+      </p>
     </section>
 
-    <!-- Inbox + Address Transfer -->
+    <!-- Buyer Profile Mails + Address Transfer -->
     <section class="grid-main">
       <aside class="card">
         <div class="card-head">
-          <h2>Your Mails</h2>
+          <h2>Buyer Profile Mails</h2>
           <span class="pill" id="mail-count">0</span>
         </div>
         <div class="scroll-list" id="your-mails-list"></div>
       </aside>
 
-      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-        <section class="card">
-          <div class="card-head">
-            <h2>Address Transfer</h2>
-            <span class="muted">Pending transfers can be cancelled</span>
-          </div>
-          <div class="form-row">
-            <input id="sender-email" type="email" placeholder="Your Outlook email (e.g. name@outlook.com)" />
-            <input id="recipient-email" type="email" placeholder="Recipient Outlook email" />
-            <button class="btn" onclick="createTransfer()">Transfer</button>
-          </div>
-          <h3>Transfer Queue</h3>
-          <div class="scroll-list" id="transfer-list" style="max-height: 220px;"></div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <h2>Incoming Emails</h2>
-            <button class="btn btn-secondary btn-sm" onclick="refreshInbox()">Refresh</button>
-          </div>
-          <div class="scroll-list" id="incoming-list" style="max-height: 260px;"></div>
-        </section>
-      </div>
+      <section class="card">
+        <div class="card-head">
+          <h2>Address Transfer</h2>
+          <span class="muted">Pending transfers can be cancelled</span>
+        </div>
+        <div class="form-row">
+          <input id="sender-email" type="email" placeholder="Your Outlook email (e.g. name@outlook.com)" />
+          <input id="recipient-email" type="email" placeholder="Recipient Outlook email" />
+          <button class="btn" onclick="createTransfer()">Transfer</button>
+        </div>
+        <h3>Transfer Queue</h3>
+        <div class="scroll-list" id="transfer-list" style="max-height: 240px;"></div>
+      </section>
     </section>
 
-    <!-- Admin Dashboard (Restricted to irfandesiboyyt@gmail.com in UI; verify via server/JWT in production) -->
+    <!-- Admin Dashboard (Notification-only summary + daily stats) -->
     <section class="card hidden" id="admin-panel">
       <div class="card-head">
         <h2>Admin Dashboard</h2>
-        <span class="pill">irfandesiboyyt@gmail.com</span>
+        <span class="pill">Date: <span id="today-date"></span></span>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Username</th>
-            <th>Gmail</th>
-            <th>Mails Allocated</th>
-          </tr>
-        </thead>
-        <tbody id="admin-table-body"></tbody>
-      </table>
-    </section>
-
-    <!-- How It Works + Pricing + NOWPayments -->
-    <section class="card" id="how-it-works">
-      <div class="card-head">
-        <h2>How It Works</h2>
-        <span class="price">100 PKR / Outlook Mail</span>
+      <div class="stats-bar">
+        <div><strong>Buyers Today:</strong> <span id="today-buyers">0</span></div>
+        <div><strong>Mails Sold Today:</strong> <span id="today-sales">0</span></div>
       </div>
-      <p class="muted">
-        Address creation is disabled in this view. Sign in with a <strong>@gmail.com</strong> account, choose a unique username,
-        pay via <strong>NOWPayments</strong> (PKR equivalent / crypto conversion handled at checkout), and manage your assigned Outlook mails.
-      </p>
-      <div class="cards-3">
-        <div class="card" style="background: var(--surface-2);">
-          <h4>1. Gmail Sign-In</h4>
-          <p class="muted">Only <code>@gmail.com</code> accounts are accepted and linked to a unique username.</p>
-        </div>
-        <div class="card" style="background: var(--surface-2);">
-          <h4>2. NOWPayments Checkout</h4>
-          <p class="muted">Create invoices on your backend using the NOWPayments API and verify webhooks before assigning mails.</p>
-        </div>
-        <div class="card" style="background: var(--surface-2);">
-          <h4>3. Transfer & Inbox</h4>
-          <p class="muted">Refresh incoming messages, delete local entries, or transfer an address until accepted.</p>
-        </div>
+      <h3>Order Notifications</h3>
+      <div class="scroll-list" id="admin-notifications" style="max-height: 240px;">
+        <p class="muted">No notifications yet.</p>
       </div>
-    </section>
-
-    <!-- Download App Section -->
-    <section class="card" id="app-download">
-      <div class="card-head">
-        <h2>Download App</h2>
-        <span class="pill">Android & iOS</span>
-      </div>
-      <p class="muted">Replace the placeholder URL below once your app build link is ready.</p>
-      <a id="app-download-link" class="btn" href="https://example.com/download-app" target="_blank" rel="noopener noreferrer">
-        Download App
-      </a>
     </section>
   </main>
 
   <script>
     const ADMIN_EMAIL = "irfandesiboyyt@gmail.com";
+    const PRICE_PER_MAIL_PKR = 100;
+    const MIN_ORDER_QTY = 5;
 
     const state = {
       userEmail: "irfandesiboyyt@gmail.com",
-      username: "",
-      mails: [
-        { id: 1, address: "alpha01@outlook.com" },
-        { id: 2, address: "beta02@outlook.com" },
-        { id: 3, address: "gamma03@outlook.com" }
-      ],
-      transfers: [
-        { id: 10, from: "alpha01@outlook.com", to: "partner@outlook.com", status: "pending" }
-      ],
-      incoming: [
-        { id: 501, from: "alerts@microsoft.com", subject: "Security sign-in notice", time: "2m ago" }
-      ],
-      adminAllocations: [
-        { username: "irfan_pro", email: "irfandesiboyyt@gmail.com", count: 3 },
-        { username: "buyer_one", email: "buyerone@gmail.com", count: 12 },
-        { username: "buyer_two", email: "buyertwo@gmail.com", count: 5 }
-      ]
+      mails: [],
+      transfers: [],
+      notifications: [],
+      todayDateKey: getDateKey(),
+      todayBuyers: new Set(),
+      todaySales: 0
     };
+
+    function getDateKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function resetDailyStatsIfNeeded() {
+      const currentKey = getDateKey();
+      if (state.todayDateKey !== currentKey) {
+        state.todayDateKey = currentKey;
+        state.todayBuyers = new Set();
+        state.todaySales = 0;
+      }
+    }
 
     function isGmail(email) {
       return /^[^\s@]+@gmail\.com$/i.test((email || "").trim());
     }
 
+    function updateOrderTotal() {
+      const raw = Number(document.getElementById("mail-count-input").value);
+      const safeQty = Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+      document.getElementById("order-total").textContent = `Total: ${safeQty * PRICE_PER_MAIL_PKR} PKR`;
+    }
+
     function signInWithGmail() {
-      const input = prompt("Enter your @gmail.com address:", state.userEmail || "irfandesiboyyt@gmail.com");
+      const input = prompt("Enter your @gmail.com address:", state.userEmail || ADMIN_EMAIL);
       if (!input) return;
       const clean = input.trim().toLowerCase();
       if (!isGmail(clean)) {
@@ -343,27 +324,61 @@
 
     function signOutUser() {
       state.userEmail = "";
-      state.username = "";
       render();
     }
 
-    function saveUsername() {
+    async function fulfillOrderViaBackend(buyerEmail, qty) {
+      await new Promise(resolve => setTimeout(resolve, 600));
+      const allocated = [];
+      for (let i = 0; i < qty; i++) {
+        allocated.push({
+          id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}`,
+          address: `mail_${Math.floor(100000 + Math.random() * 900000)}@outlook.com`
+        });
+      }
+      return { ok: true, allocated };
+    }
+
+    async function placeOrder() {
+      resetDailyStatsIfNeeded();
       if (!isGmail(state.userEmail)) {
         alert("Please sign in with a @gmail.com account first.");
         return;
       }
-      const val = document.getElementById("username-input").value.trim();
-      if (!/^[a-zA-Z0-9_]{3,20}$/.test(val)) {
-        alert("Username must be 3-20 characters (letters, numbers, underscore).");
+
+      const qty = parseInt(document.getElementById("mail-count-input").value, 10);
+      if (!Number.isSafeInteger(qty) || qty < MIN_ORDER_QTY) {
+        alert(`Minimum order is ${MIN_ORDER_QTY} mails (no maximum limit).`);
         return;
       }
-      state.username = val;
-      render();
-    }
 
-    function deleteMail(id) {
-      state.mails = state.mails.filter(m => m.id !== id);
-      renderMails();
+      const btn = document.getElementById("buy-btn");
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+
+      try {
+        const result = await fulfillOrderViaBackend(state.userEmail, qty);
+        if (!result.ok) throw new Error("Fulfillment failed");
+
+        state.mails.unshift(...result.allocated);
+        state.todayBuyers.add(state.userEmail);
+        state.todaySales += qty;
+
+        const now = new Date();
+        state.notifications.unshift({
+          id: Date.now(),
+          message: `${state.userEmail} purchased ${qty} mails (${qty * PRICE_PER_MAIL_PKR} PKR via NOWPayments)`,
+          date: now.toLocaleDateString(),
+          time: now.toLocaleTimeString()
+        });
+
+        render();
+      } catch (err) {
+        alert(err.message || "Could not complete order.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Pay with NOWPayments";
+      }
     }
 
     function createTransfer() {
@@ -383,7 +398,6 @@
       const t = state.transfers.find(item => item.id === id);
       if (!t) return;
       t.status = "accepted";
-      // Remove transferred mail from current owner's list once accepted
       state.mails = state.mails.filter(m => m.address.toLowerCase() !== t.from.toLowerCase());
       renderMails();
       renderTransfers();
@@ -394,27 +408,16 @@
       renderTransfers();
     }
 
-    function refreshInbox() {
-      state.incoming.unshift({
-        id: Date.now(),
-        from: "noreply@service.io",
-        subject: "Verification code: 482910",
-        time: "Just now"
-      });
-      renderIncoming();
-    }
-
     function renderMails() {
       const list = document.getElementById("your-mails-list");
       document.getElementById("mail-count").textContent = String(state.mails.length);
       if (!state.mails.length) {
-        list.innerHTML = `<p class="muted">No active Outlook mails in your list.</p>`;
+        list.innerHTML = `<p class="muted">No mails in this buyer profile yet.</p>`;
         return;
       }
       list.innerHTML = state.mails.map(m => `
         <div class="row-item">
           <span>${m.address}</span>
-          <button class="btn btn-danger btn-sm" onclick="deleteMail(${m.id})">Delete</button>
         </div>
       `).join("");
     }
@@ -428,7 +431,7 @@
       list.innerHTML = state.transfers.map(t => `
         <div class="row-item">
           <div>
-            <div><strong>${t.from}</strong> → <strong>${t.to}</strong></div>
+            <div><strong>${t.from}</strong> -> <strong>${t.to}</strong></div>
             <span class="status ${t.status}">${t.status}</span>
           </div>
           <div style="display:flex; gap:0.4rem;">
@@ -441,30 +444,27 @@
       `).join("");
     }
 
-    function renderIncoming() {
-      const list = document.getElementById("incoming-list");
-      list.innerHTML = state.incoming.map(msg => `
-        <div class="row-item">
-          <div>
-            <div><strong>${msg.subject}</strong> <span class="muted">(${msg.from})</span></div>
-          </div>
-          <span class="muted">${msg.time}</span>
-        </div>
-      `).join("");
-    }
-
     function renderAdmin() {
+      resetDailyStatsIfNeeded();
       const isAdmin = state.userEmail.toLowerCase() === ADMIN_EMAIL;
       document.getElementById("admin-panel").classList.toggle("hidden", !isAdmin);
       document.getElementById("admin-nav").classList.toggle("hidden", !isAdmin);
       if (!isAdmin) return;
 
-      document.getElementById("admin-table-body").innerHTML = state.adminAllocations.map(row => `
-        <tr>
-          <td>${row.username}</td>
-          <td>${row.email}</td>
-          <td>${row.count}</td>
-        </tr>
+      document.getElementById("today-date").textContent = state.todayDateKey;
+      document.getElementById("today-buyers").textContent = String(state.todayBuyers.size);
+      document.getElementById("today-sales").textContent = String(state.todaySales);
+
+      const notifList = document.getElementById("admin-notifications");
+      if (!state.notifications.length) {
+        notifList.innerHTML = `<p class="muted">No notifications yet.</p>`;
+        return;
+      }
+      notifList.innerHTML = state.notifications.map(n => `
+        <div class="notification">
+          <div><strong>${n.message}</strong></div>
+          <div class="muted">Date: ${n.date} | Time: ${n.time}</div>
+        </div>
       `).join("");
     }
 
@@ -472,12 +472,9 @@
       document.getElementById("auth-status").textContent = state.userEmail
         ? `Signed in: ${state.userEmail}`
         : "Signed out";
-      document.getElementById("username-msg").textContent = state.username
-        ? `Username: @${state.username}`
-        : "Username: not set yet.";
+      updateOrderTotal();
       renderMails();
       renderTransfers();
-      renderIncoming();
       renderAdmin();
     }
 
